@@ -389,6 +389,13 @@ export function criarInicio(ctx){
       <div class="ini-rodape-lista"><button type="button" class="ini-link" data-action="ini-limpar-uso">Limpar histórico de uso</button></div>`;
   }
 
+  function secaoPendenciasHistoricas(){
+    if(!ehProfessor()) return "";
+    const itens=state.professorRelatorios?.pendenciasHistoricas || [];
+    if(!itens.length) return "";
+    return `<section class="ini-historico-aviso"><div class="ini-historico-topo"><div><strong>${itens.length} chamada${itens.length===1?" pendente":"s pendentes"} nos últimos 30 dias</strong><span>Você pode registrar chamadas de até 15 dias. As anteriores ficam bloqueadas e precisam ser solicitadas à secretaria.</span></div><button type="button" class="attendance-btn" data-action="set-professor-tab" data-key="relatorios">Ver todas</button></div></section>`;
+  }
+
   /* ================================================================
      Tela
      ================================================================ */
@@ -427,7 +434,7 @@ export function criarInicio(ctx){
           ${secaoAulasDoDia(m)}`;
     }
 
-    return `<div class="ini-wrap">${topo}${corpo}${secaoAtalhos()}</div>`;
+    return `<div class="ini-wrap">${topo}${secaoPendenciasHistoricas()}${corpo}${secaoAtalhos()}</div>`;
   }
 
   /* ================================================================
@@ -468,6 +475,9 @@ export function criarInicio(ctx){
     switch(el.dataset.action){
       case "ini-chamada":
         ctx.abrirChamada(el.dataset.id);
+        break;
+      case "ini-historico-chamada":
+        ctx.abrirChamadaHistorica(el.dataset.id, el.dataset.data);
         break;
       case "ini-atualizar":
         aoAbrir();

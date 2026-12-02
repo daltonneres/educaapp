@@ -34,3 +34,47 @@
   line-height: 1.55;
   color: var(--ink-soft);
 }
+
+.pr-rel-grid{display:grid;grid-template-columns:minmax(260px, .85fr) minmax(300px,1.15fr);gap:14px;align-items:start}
+.pr-cal-card,.pr-list-card{background:#fff;border:1px solid rgba(18,32,50,.1);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(18,32,50,.04)}
+.pr-cal-top,.pr-list-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;color:var(--ink)}
+.pr-cal-top button,.pr-list-top button{border:1px solid rgba(18,32,50,.12);background:#fff;border-radius:9px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.pr-list-top button.ativo{background:var(--primary);color:#fff}
+.pr-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.pr-cal-grid b{font-size:11px;color:var(--slate);padding:5px 0}
+.pr-cal-vazio{min-height:34px}
+.pr-cal-dia{min-height:34px;border:0;border-radius:9px;background:#f1f3f5;color:#667085;font-weight:600;cursor:pointer}
+.pr-cal-dia:disabled{cursor:default;opacity:.58}
+.pr-cal-dia.ok{background:#dff3e6;color:#187344}
+.pr-cal-dia.pendente{background:#fff0d7;color:#9b6100}
+.pr-cal-dia.vencido{background:#fde3e1;color:#b42318}
+.pr-cal-leg{display:flex;gap:8px 12px;flex-wrap:wrap;margin-top:14px;color:var(--slate);font-size:11px}
+.pr-aviso{display:grid;gap:4px;margin:0 0 14px;padding:13px 15px;border:1px solid #f0d5a5;border-radius:12px;background:#fff8e9;color:#76500d;font-size:13px}
+.pr-aviso-ok{border-color:#cce8d5;background:#f0faf3;color:#286642}
+.pr-rel-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(18,32,50,.08)}
+.pr-rel-linha:last-child{border-bottom:0}
+.pr-rel-linha strong,.pr-rel-linha small{display:block}.pr-rel-linha small{margin-top:4px;color:var(--slate);font-size:12px}
+.pr-status-ok{white-space:nowrap;color:#187344;background:#e7f6ec;border-radius:99px;padding:5px 8px;font-size:11px}
+.pr-list-heading{margin:14px 0 2px;color:var(--slate);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.pr-period-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#f5f7fa;color:var(--ink);font-size:13px}
+.pr-period-summary span{color:var(--slate);text-align:right}
+.pr-period-controls{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.pr-cal-dia.selecionado{outline:2px solid var(--primary);outline-offset:1px}
+.pr-btn-vencido{border-color:#e5aaa6!important;color:#a5221a!important;background:#fff0ef!important}
+.pr-aviso-vencido{border-color:#e5aaa6;background:#fff0ef;color:#a5221a}
+.pr-aula-futura{white-space:nowrap;color:#667085;background:#f1f3f5;border-radius:99px;padding:5px 8px;font-size:11px}
+.pr-prazo-vencido{display:block;max-width:230px;color:#a5221a;background:#fff0ef;border-radius:9px;padding:7px 9px;font-size:11px;line-height:1.35}
+.hist-chamada-form{display:grid;grid-template-columns:minmax(160px,.7fr) minmax(220px,1fr) auto;gap:12px;align-items:end}
+.hist-chamada-form label,.hist-chamada-corpo label{display:grid;gap:6px;color:var(--ink);font-size:13px;font-weight:600}
+.hist-chamada-corpo{margin-top:22px;padding-top:18px;border-top:1px solid rgba(18,32,50,.1)}
+.hist-chamada-corpo h3{margin:0 0 4px;color:var(--ink)}
+.hist-chamada-corpo h4{margin:20px 0 8px;color:var(--ink)}
+.hist-chamada-corpo label{margin-top:16px}
+.hist-chamada-corpo .teacher-primary-btn{margin-top:16px}
+.hist-chamada-mensagem{padding:10px 12px;border-radius:9px;background:#edf7f0;color:#286642;font-size:13px}
+@media(max-width:700px){.hist-chamada-form{grid-template-columns:1fr}.hist-chamada-form button{width:100%}}
+.pr-aulas-dica,.pr-call-reminder{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#fff8e9;border:1px solid #f0d5a5;color:#76500d;font-size:13px;line-height:1.45}
+.pr-call-reminder{justify-content:flex-start;flex-wrap:wrap}
+.pr-call-reminder button{border:0;background:none;color:var(--primary);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+@media(max-width:700px){.pr-aulas-dica{align-items:flex-start;flex-direction:column}.pr-list-top{align-items:flex-start;flex-direction:column}.pr-period-controls{justify-content:flex-start}}
+@media(max-width:700px){.pr-rel-grid{grid-template-columns:1fr}.pr-rel-linha{align-items:flex-start;flex-direction:column}.pr-period-summary{align-items:flex-start;flex-direction:column}.pr-period-summary span{text-align:left}}

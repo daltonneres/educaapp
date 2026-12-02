@@ -11,3 +11,19 @@
 .ini-banner {
   /* manter aqui os estilos específicos em seguida */
 }
+
+.ini-historico-aviso{padding:16px;margin:0 0 16px;border-radius:16px;border:1px solid #f0d5a5;background:#fff8e9;color:#76500d}
+.ini-historico-topo{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ini-historico-topo strong,.ini-historico-topo span{display:block}
+.ini-historico-topo strong{font-size:15px;color:#684600}
+.ini-historico-topo span{margin-top:4px;font-size:12.5px;line-height:1.45}
+.ini-historico-lista{margin-top:10px;border-top:1px solid rgba(118,80,13,.14)}
+.ini-historico-lista>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid rgba(118,80,13,.12);background:transparent;text-align:left;cursor:pointer;color:inherit}
+.ini-historico-lista>button:last-child{border-bottom:0}
+.ini-historico-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(118,80,13,.12);opacity:.82}
+.ini-historico-linha strong,.ini-historico-linha small{display:block}.ini-historico-linha small{margin-top:3px;color:#8a6b32;font-size:12px}
+.ini-historico-lista strong,.ini-historico-lista small{display:block}.ini-historico-lista small{margin-top:3px;color:#8a6b32;font-size:12px}
+.ini-historico-lista b{font-size:11px;color:#9b6100;background:#fff0d7;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.ini-historico-lista b.vencida{color:#a5221a;background:#fde3e1}
+.ini-historico-lista i{display:inline-flex;color:#8a6b32;font-style:normal}
+@media(max-width:600px){.ini-historico-topo{align-items:flex-start;flex-direction:column}}
