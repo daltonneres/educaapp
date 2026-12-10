@@ -210,7 +210,7 @@ export function criarHorarios(ctx){
     return eu().papel === "professor" ? (state.data.professorTurmas || []) : (state.instTurmas || []);
   }
   function turmasVisiveis(){
-    let l = todasAsTurmas();
+    let l = todasAsTurmas().filter(t => t.ativa !== false && !t.desativada);
     if(H.filtroProf) l = l.filter(t => t.professorId === H.filtroProf);
     if(H.filtroTurma) l = l.filter(t => t.id === H.filtroTurma);
     return l;
@@ -349,10 +349,13 @@ export function criarHorarios(ctx){
           turma: t, encIdx: ex.encIdx || 0, origemIso: ex.dataOriginal, iso, inicio: ex.inicio, fim: ex.fim || "",
           sala: ex.sala || t.sala || "", ex, semAula: bloqueio || null, status: "reposicao",
         }));
+      H.excecoes.filter(x => x.turmaId === t.id && x.tipo === "avulsa" && x.data === iso).forEach(ex => out.push({
+        turma: t, encIdx: -1, origemIso: iso, iso, inicio: ex.inicio || "", fim: ex.fim || "", sala: ex.sala || t.sala || "", ex, semAula: bloqueio || null, status: "avulsa",
+      }));
     });
     return out.sort((a, b) => (minutos(a.inicio) ?? 0) - (minutos(b.inicio) ?? 0) || a.turma.nome.localeCompare(b.turma.nome, "pt-BR"));
   }
-  const conta = (lista) => lista.filter(o => o.status === "normal" || o.status === "alterada" || o.status === "reposicao").length;
+  const conta = (lista) => lista.filter(o => ["normal", "alterada", "reposicao", "avulsa"].includes(o.status)).length;
 
   /* Outra aula do MESMO professor que bate com o horário escolhido. */
   function conflitosCom(turma, iso, inicio, fim, ignorarChave){
@@ -381,13 +384,14 @@ export function criarHorarios(ctx){
     saiu: { txt: "Remarcada", cls: "saiu" },
     alterada: { txt: "Horário alterado", cls: "alterada" },
     reposicao: { txt: "Reposição", cls: "reposicao" },
+    avulsa: { txt: "Aula avulsa", cls: "alterada" },
     semaula: { txt: "Sem aula", cls: "semaula" },
   };
 
   function badgesDaAula(o, ehHoje, proxima){
     const b = [];
     if(RSTATUS[o.status]) b.push(`<span class="hor-badge ${RSTATUS[o.status].cls}">${RSTATUS[o.status].txt}</span>`);
-    if(ehHoje && (o.status === "normal" || o.status === "alterada" || o.status === "reposicao")){
+    if(ehHoje && ["normal", "alterada", "reposicao", "avulsa"].includes(o.status)){
       const agora = agoraEmMinutos();
       const ini = minutos(o.inicio), fi = minutos(o.fim);
       if(ini !== null && agora >= ini && agora < (fi ?? ini + 60)) b.push(`<span class="hor-badge agora">Em andamento</span>`);
@@ -432,7 +436,7 @@ export function criarHorarios(ctx){
           <div class="hor-aula-meta">${meta}</div>
           ${detalhe ? `<p class="hor-aula-detalhe">${detalhe}</p>` : ""}
           <div class="hor-aula-acoes">
-            <button type="button" class="attendance-btn" data-action="hor-alterar" ${dataAttrs(o)}>${ICONS.pencil} Alterar</button>
+            ${o.status === "avulsa" ? `<button type="button" class="attendance-btn" data-action="hor-editar-avulsa" data-id="${esc(o.ex.id)}">${ICONS.pencil} Editar aula</button><button type="button" class="attendance-btn" data-action="hor-excluir-avulsa" data-id="${esc(o.ex.id)}">${ICONS.trash} Excluir</button>` : `<button type="button" class="attendance-btn" data-action="hor-alterar" ${dataAttrs(o)}>${ICONS.pencil} Alterar</button>`}
             <button type="button" class="attendance-btn" data-action="hor-lembrete-aula" ${dataAttrs(o)}>Lembrete</button>
             <button type="button" class="attendance-btn" data-action="hor-nota-aula" ${dataAttrs(o)}>Anotar</button>
           </div>
@@ -461,8 +465,8 @@ export function criarHorarios(ctx){
     const lista = ocorrencias(iso);
     const ehHoje = iso === hojeISO();
     const agora = agoraEmMinutos();
-    const proximaIdx = ehHoje ? lista.findIndex(o => (o.status === "normal" || o.status === "alterada" || o.status === "reposicao") && (minutos(o.inicio) ?? 0) > agora) : -1;
-    const ativas = lista.filter(o => ["normal", "alterada", "reposicao"].includes(o.status));
+    const proximaIdx = ehHoje ? lista.findIndex(o => ["normal", "alterada", "reposicao", "avulsa"].includes(o.status) && (minutos(o.inicio) ?? 0) > agora) : -1;
+    const ativas = lista.filter(o => ["normal", "alterada", "reposicao", "avulsa"].includes(o.status));
     const faixa = ativas.length ? `${ativas[0].inicio} às ${ativas.reduce((m, o) => (minutos(o.fim || o.inicio) > minutos(m) ? (o.fim || o.inicio) : m), ativas[0].fim || ativas[0].inicio)}` : "";
     const banners = eventosSemAula(iso).map(ev => `<div class="hor-faixa semaula">${ICONS.warn}<span><strong>${esc(ev.titulo)}</strong>${ev.descricao ? ` — ${esc(ev.descricao)}` : ""}</span></div>`).join("");
     const outros = eventosDoDia(iso).map(ev => `<li><span class="hor-lado-tipo">${esc(ev.tipo === "lembrete" ? "Lembrete" : ev.tipo === "prova" ? "Prova" : "Aviso")}</span> ${esc(ev.titulo)}${ev.turmaNome ? ` <em>· ${esc(ev.turmaNome)}</em>` : ""}</li>`).join("");
@@ -539,7 +543,7 @@ export function criarHorarios(ctx){
       const n = conta(lista);
       total += n;
       const cancel = lista.filter(o => o.status === "cancelada" || o.status === "saiu").length;
-      const alterada = lista.some(o => o.status === "alterada" || o.status === "reposicao");
+      const alterada = lista.some(o => o.status === "alterada" || o.status === "reposicao" || o.status === "avulsa");
       const notas = notasDoDia(iso).length;
       const semAula = eventosSemAula(iso).length > 0;
       const dow = dataDoISO(iso).getDay();
@@ -624,6 +628,7 @@ export function criarHorarios(ctx){
         <div class="hor-acoes">
           <button type="button" class="attendance-btn" data-action="hor-nova-anotacao" data-iso="${esc(H.visao === "dia" ? H.ref : hojeISO())}">Anotação</button>
           <button type="button" class="attendance-btn" data-action="hor-novo-lembrete">Lembrete</button>
+          <button type="button" class="attendance-btn" data-action="hor-nova-avulsa">+ Aula avulsa</button>
           <button type="button" class="teacher-primary-btn" data-action="hor-nova-turma">+ Nova turma</button>
         </div>
       </div>
@@ -672,7 +677,7 @@ export function criarHorarios(ctx){
     </div>`;
 
   function selectTurmas(valor, c, { vazio = "" } = {}){
-    const l = [...todasAsTurmas()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    const l = todasAsTurmas().filter(t => t.ativa !== false && !t.desativada).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     return `<select class="teacher-text-input" data-hor="f" data-c="${c}">
       ${vazio ? `<option value="" ${!valor ? "selected" : ""}>${esc(vazio)}</option>` : `<option value="" disabled ${!valor ? "selected" : ""}>Escolha a turma</option>`}
       ${l.map(t => `<option value="${esc(t.id)}" ${valor === t.id ? "selected" : ""}>${esc(t.nome)}${t.disciplina ? ` — ${esc(t.disciplina)}` : ""}</option>`).join("")}
@@ -717,7 +722,7 @@ export function criarHorarios(ctx){
         ${linha("Sala", esc(o.sala || t.sala || ""))}
         ${linha("Unidade", esc(t.escola || ""))}
         ${e.papel === "instituicao" ? linha("Professor(a)", esc(nomeProfessor(t.professorId))) : ""}
-        ${linha("Horário fixo", esc(textoHorario(encontrosDaTurma(t)) || t.horario || "não definido"))}
+      ${linha("Horário fixo", esc(textoHorario(encontrosDaTurma(t)) || t.horario || "não definido"))}
       </div>
       <h3 class="teacher-label" style="margin:14px 0 6px;">Alunos (${alunos.length})</h3>
       ${alunos.length ? `<div class="hor-alunos-chips">${alunos.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : `<p class="hor-vazio-txt">Nenhum aluno vinculado ainda. Use “Editar turma” pra adicionar.</p>`}
@@ -726,6 +731,7 @@ export function criarHorarios(ctx){
         <button type="button" class="attendance-btn" data-action="hor-lembrete-aula" data-t="${esc(t.id)}" data-o="${esc(m.origemIso)}" data-i="${m.encIdx}" data-v="${esc(m.viewIso)}">Enviar lembrete</button>
         <button type="button" class="attendance-btn" data-action="hor-nota-aula" data-t="${esc(t.id)}" data-o="${esc(m.origemIso)}" data-i="${m.encIdx}" data-v="${esc(m.viewIso)}">Anotar</button>
         <button type="button" class="attendance-btn" data-action="hor-editar-turma" data-t="${esc(t.id)}">Editar turma</button>
+        <button type="button" class="attendance-btn" data-action="hor-nova-avulsa" data-t="${esc(t.id)}">Criar aula avulsa</button>
         ${e.papel === "professor" ? `<button type="button" class="attendance-btn" data-action="hor-chamada" data-t="${esc(t.id)}">Fazer chamada</button>` : ""}
       </div>`;
     return moldura(t.nome, quando, corpo);
@@ -955,18 +961,73 @@ export function criarHorarios(ctx){
         ${alunosHtml}
         ${H.alunosErro ? `<p class="hor-vazio-txt" style="color:var(--red);">${esc(H.alunosErro)}</p>` : ""}
       `}
-      ${rodapeForm(f, m.editId ? "Salvar alterações" : "Criar turma", "hor-salvar-turma")}`, { largo: true });
+      ${rodapeForm(f, m.editId ? "Salvar alterações" : "Criar turma", "hor-salvar-turma")}
+      ${m.editId && e.papel === "instituicao" ? `<div style="margin-top:12px;text-align:right"><button type="button" class="attendance-btn ${f.confirmarExclusao ? "hor-perigo" : ""}" data-action="hor-excluir-turma" data-t="${esc(m.editId)}">${f.confirmarExclusao ? "Confirmar exclusão da turma" : "Excluir turma"}</button></div>` : ""}`, { largo: true });
   }
 
   function modais(){
-    if(!ativo() || !H.modal) return "";
+    if(!H.modal) return "";
     const m = H.modal;
     if(m.tipo === "aula") return modalAula(m);
     if(m.tipo === "alterar") return modalAlterar(m);
     if(m.tipo === "lembrete") return modalLembrete(m);
     if(m.tipo === "anotacao") return modalAnotacao(m);
     if(m.tipo === "turma") return modalTurma(m);
+    if(m.tipo === "avulsa") return modalAvulsa(m);
     return "";
+  }
+
+  function abrirAvulsa(turmaId){
+    const t = turmaPorId(turmaId);
+    H.modal = { tipo: "avulsa", turmaId: turmaId || "", f: { turmaId: turmaId || "", alunoNome: "", data: H.ref || hojeISO(), inicio: "", fim: "", sala: t?.sala || "", tipoAula: "reposicao", erro: "", salvando: false } }; render();
+  }
+  function editarAvulsa(id){
+    const ex=H.excecoes.find(x=>x.id===id); if(!ex) return;
+    H.modal={tipo:"avulsa",turmaId:ex.turmaId,editId:id,f:{turmaId:ex.turmaId,alunoNome:ex.alunoNome||"",data:ex.data,inicio:ex.inicio||"",fim:ex.fim||"",sala:ex.sala||"",tipoAula:ex.tipoAula||"reposicao",erro:"",salvando:false}}; render();
+  }
+  function modalAvulsa(m){
+    const f=m.f, t=turmaPorId(m.turmaId);
+    return moldura(m.editId ? "Editar aula avulsa" : "Nova aula avulsa", "Agende uma reposição ou uma aula experimental.", `${campo("Turma", selectTurmas(f.turmaId, "turmaId"))}${campo("Aluno experimental (opcional)", inp("alunoNome", f.alunoNome, `placeholder="Nome do aluno"`))}<div class="hor-dois">${campo("Tipo", `<select class="teacher-text-input" data-hor="f" data-c="tipoAula"><option value="reposicao" ${f.tipoAula === "reposicao" ? "selected" : ""}>Reposição</option><option value="experimental" ${f.tipoAula === "experimental" ? "selected" : ""}>Experimental</option></select>`)}${campo("Data", inp("data", f.data, `type="date"`))}</div><div class="hor-dois">${campo("Início", inp("inicio", f.inicio, `type="time"`))}${campo("Término", inp("fim", f.fim, `type="time"`))}</div>${campo("Sala (opcional)", inp("sala", f.sala, ``))}${rodapeForm(f, "Salvar aula avulsa", "hor-salvar-avulsa")}`);
+  }
+
+  async function salvarAvulsa(){
+    const m=H.modal, f=m?.f, t=turmaPorId(f?.turmaId || m?.turmaId), e=eu(); if(!f || f.salvando) return;
+    if(!t){ f.erro="Selecione a turma desta aula."; render(); return; }
+    if(!dataValida(f.data) || !f.inicio || !f.fim || minutos(f.fim)<=minutos(f.inicio)){ f.erro="Informe uma data e um horário válido, com término depois do início."; render(); return; }
+    f.salvando=true; render();
+    const id=m.editId || `avulsa_${t.id}_${f.data}_${Date.now()}`;
+    const dados={tipo:"avulsa", tipoAula:f.tipoAula || "reposicao", alunoNome:(f.alunoNome||"").trim(), turmaId:t.id, turmaNome:t.nome, escolaId:t.escolaId, professorId:t.professorId || e.uid, data:f.data, inicio:f.inicio, fim:f.fim, sala:(f.sala||"").trim(), alteradoPorId:e.uid, alteradoPorNome:e.nome, atualizadoEm:new Date().toISOString()};
+    try{ await setDoc(doc(db,"horariosExcecoes",id),dados); H.excecoes=[...H.excecoes.filter(x=>x.id!==id),{id,...dados}]; H.ref=f.data; H.visao="dia"; H.modal=null; H.aviso=m.editId?"Aula avulsa atualizada.":"Aula avulsa adicionada à agenda."; }
+    catch(err){ f.salvando=false; f.erro=`Não foi possível salvar a aula avulsa${err?.code?` (${err.code})`:""}.`; }
+    finally{ render(); }
+  }
+  async function excluirTurma(id){
+    const m=H.modal, e=eu(), t=turmaPorId(id); if(e.papel!=="instituicao" || !t || !m?.f) return;
+    if(!m.f.confirmarExclusao){ m.f.confirmarExclusao=true; m.f.erro="Excluir a turma remove sua agenda. Confirme para continuar."; render(); return; }
+    m.f.salvando=true; render();
+    try{ await deleteDoc(doc(db,"turmas",id));
+      state.instTurmas=(state.instTurmas||[]).filter(x=>x.id!==id);
+      H.excecoes=H.excecoes.filter(x=>x.turmaId!==id); H.modal=null; H.aviso=`Turma ${t.nome} excluída.`;
+    }catch(err){m.f.salvando=false;m.f.erro=`Não foi possível excluir a turma${err?.code?` (${err.code})`:""}.`;}
+    finally{render();}
+  }
+  async function alternarAtividadeTurma(id){
+    const e=eu(), t=turmaPorId(id); if(e.papel!=="instituicao" || !t || state.instTurmaAtivandoId) return;
+    const ativa=!(t.ativa===false || t.desativada);
+    state.instTurmaAtivandoId=id; state.instTurmaStatusErro=""; render();
+    try{
+      const patchAtividade={ativa,atividadeAtualizadaEm:new Date().toISOString(),atividadeAtualizadaPorId:e.uid};
+      if(ativa){ patchAtividade.desativada=false; patchAtividade.desativadaEm=""; patchAtividade.desativadaMotivo=""; }
+      await updateDoc(doc(db,"turmas",id),patchAtividade);
+      atualizarTurmaLocal(id,patchAtividade);
+      H.aviso=ativa?`Turma ${t.nome} reativada.`:`Turma ${t.nome} desativada.`;
+    }catch(err){
+      state.instTurmaStatusErro=`Não foi possível ${ativa?"reativar":"desativar"} a turma${err?.code?` (${err.code})`:""}.`;
+    }finally{state.instTurmaAtivandoId="";render();}
+  }
+  async function excluirAvulsa(id){
+    try{ await deleteDoc(doc(db,"horariosExcecoes",id)); H.excecoes=H.excecoes.filter(x=>x.id!==id); H.aviso="Aula avulsa excluída."; }
+    catch(err){ H.erro=`Não foi possível excluir a aula avulsa${err?.code?` (${err.code})`:""}.`; } finally{ render(); }
   }
 
   /* ================================================================ */
@@ -1263,8 +1324,14 @@ export function criarHorarios(ctx){
       case "hor-salvar-anotacao": await salvarAnotacao(); return;
 
       case "hor-nova-turma": abrirTurma(null); return;
+      case "hor-nova-avulsa": abrirAvulsa(el.dataset.t); return;
+      case "hor-editar-avulsa": editarAvulsa(el.dataset.id); return;
+      case "hor-salvar-avulsa": await salvarAvulsa(); return;
+      case "hor-excluir-avulsa": await excluirAvulsa(el.dataset.id); return;
       case "hor-editar-turma": abrirTurma(el.dataset.t); return;
       case "hor-salvar-turma": await salvarTurma(); return;
+      case "hor-excluir-turma": await excluirTurma(el.dataset.t); return;
+      case "hor-toggle-turma-ativa": await alternarAtividadeTurma(el.dataset.t); return;
 
       case "hor-chamada": {
         const id = el.dataset.t;
@@ -1329,6 +1396,14 @@ export function criarHorarios(ctx){
       render();
       return;
     }
+    if(t.dataset.c === "turmaId"){
+      f.turmaId = t.value;
+      const turma = turmaPorId(t.value);
+      if(turma) f.sala = turma.sala || "";
+      render();
+      return;
+    }
+    f[t.dataset.c] = t.value;
   }
 
   /* Aulas de um dia, sem os filtros da tela (usado por "Aulas de hoje" do
@@ -1357,5 +1432,6 @@ export function criarHorarios(ctx){
   const carregando = () => H.carregando;
   const erro = () => H.erro;
 
-  return { view, modais, aoAbrir, click, input, change, aulasDoDia, preparar, pronto, carregando, erro };
+  const aulasAvulsasDaTurma = (turmaId) => H.excecoes.filter(x => x.tipo === "avulsa" && x.turmaId === turmaId).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  return { view, modais, aoAbrir, click, input, change, aulasDoDia, aulasAvulsasDaTurma, preparar, pronto, carregando, erro };
 }

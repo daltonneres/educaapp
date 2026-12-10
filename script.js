@@ -2420,7 +2420,7 @@ async function carregarDadosDoPerfil(){
     const snaps = await getDocs(q);
     state.data.professorTurmas = snaps.docs
       .map(d => ({ id: d.id, ...d.data(), alunos: d.data().alunos || [] }))
-      .filter(t => !t.desativada);   // turma VIP de aluno cancelado some da tela do professor
+      .filter(t => t.ativa !== false && !t.desativada);   // desativadas e VIP canceladas não entram nas aulas futuras do professor
     state.professorTab = "inicio";   // a primeira tela é o Início (chamadas de hoje, próxima aula, atalhos)
     state.professorTurmaId = null;
     state.screen = "professor";
@@ -2518,9 +2518,12 @@ function normalizeAluno(id, dados){
 }
 
 function normalizeEscola(dados){
+  const ufOriginal = String(dados.uf || "").trim().toUpperCase();
+  // Corrige o valor invertido que foi salvo para as unidades do Paraná.
+  const uf = ufOriginal === "RP" ? "PR" : ufOriginal;
   return {
     nome: dados.nome || "",
-    uf: dados.uf || "",
+    uf,
     data: dados.data || "",
     turmas: Array.isArray(dados.turmas) ? dados.turmas : [],
     faltantes: Array.isArray(dados.faltantes) ? dados.faltantes : [],
@@ -5513,7 +5516,7 @@ function professorPerfilView(){
    Tela 1: só as turmas que têm aula hoje (pelo horário + remarcações),
    cada uma com o status da chamada. Tela 2 (ao tocar numa turma): a
    chamada em si, com botão pra voltar. */
-const AULA_OK = ["normal", "alterada", "reposicao"];
+const AULA_OK = ["normal", "alterada", "reposicao", "avulsa"];
 
 function hhmmParaMin(hhmm){
   if(!/^\d{2}:\d{2}$/.test(hhmm || "")) return null;
@@ -7177,7 +7180,7 @@ async function cancelarMatriculaDoAluno(aluno, { motivo = "", data = "" } = {}){
         if(todos.length === 1){
           // Turma VIP (só esse aluno): não apaga nem esvazia. Fica DESATIVADA — some da tela do
           // professor (ver carregamento do perfil), mas continua na secretaria pra gerenciar.
-          const marca = { desativada: true, desativadaEm: dados.situacaoEm, desativadaMotivo: "Aluno VIP cancelado" };
+          const marca = { ativa: false, desativada: true, desativadaEm: dados.situacaoEm, desativadaMotivo: "Aluno VIP cancelado" };
           await updateDoc(d.ref, marca);
           if(local) Object.assign(local, marca);
           vipDesativadas++;
@@ -7205,8 +7208,8 @@ async function reativarTurmasVipDoAluno(aluno){
   const alvoNome = normalizarNome(aluno.nome);
   const turmas = (state.instTurmas || []).filter(t => t.desativada && (t.alunos || []).length === 1 && normalizarNome(t.alunos[0]) === alvoNome);
   await Promise.all(turmas.map(async t => {
-    await updateDoc(doc(db, "turmas", t.id), { desativada: false, desativadaEm: "", desativadaMotivo: "" });
-    t.desativada = false; t.desativadaEm = ""; t.desativadaMotivo = "";
+    await updateDoc(doc(db, "turmas", t.id), { ativa: true, desativada: false, desativadaEm: "", desativadaMotivo: "" });
+    t.ativa = true; t.desativada = false; t.desativadaEm = ""; t.desativadaMotivo = "";
   }));
   return turmas.length;
 }
@@ -7214,7 +7217,7 @@ async function reativarTurmasVipDoAluno(aluno){
 function mensagemDeCancelamento(aluno, r){
   return `Matrícula de ${aluno.nome} cancelada.` + (r.turmasOk
     ? (r.vipDesativadas
-        ? " A turma VIP dele foi desativada: saiu da tela do professor e continua disponível para a secretaria."
+        ? " A turma VIP foi desativada: saiu da agenda do professor e liberou o horário na agenda da secretaria. O histórico continua salvo e a turma pode ser reativada pela secretaria."
         : " Ele saiu das turmas e deixou de entrar na chamada.")
     : " Atenção: não consegui tirar o nome das turmas (ou há outro aluno ativo com o mesmo nome). Confira na ficha, em “Turmas”.");
 }
@@ -11520,6 +11523,7 @@ function horarioTagsHtml(horario){
 }
 
 function turmasView(school){
+  horarios.preparar();
   let cards;
   if(state.instTurmasCarregando){
     cards = `<div style="padding:20px;font-size:14px;color:var(--slate);">Carregando turmas…</div>`;
@@ -11529,8 +11533,9 @@ function turmasView(school){
     const turmas = state.instTurmas || [];
     cards = turmas.map(t => {
       const qtdAlunos = (t.alunos || []).length;
+      const ativa = t.ativa !== false && !t.desativada;
       return `
-      <button type="button" class="turma-card" data-action="abrir-turma-detalhe" data-id="${escapeHtml(t.id)}">
+      <button type="button" class="turma-card" style="${ativa ? "" : "opacity:.62;"}" data-action="abrir-turma-detalhe" data-id="${escapeHtml(t.id)}">
         <div class="turma-card-head">
           <div>
             <div class="turma-card-nome">${escapeHtml(t.nome)}</div>
@@ -11543,6 +11548,7 @@ function turmasView(school){
           ${horarioTagsHtml(t.horario)}
           ${t.sala ? `<span class="turma-card-tag">Sala ${escapeHtml(t.sala)}</span>` : ""}
           <span class="turma-card-tag">${ICONS.users} ${qtdAlunos} aluno${qtdAlunos===1?"":"s"}</span>
+          ${ativa ? "" : `<span class="turma-card-tag">Inativa</span>`}
         </div>
       </button>`;
     }).join("") || `<div class="turmas-empty-state"><strong>Nenhuma turma cadastrada ainda.</strong><span>Use um dos botões acima para criar a primeira turma desta unidade.</span></div>`;
@@ -11555,10 +11561,12 @@ function turmasView(school){
         <p class="section-eyebrow">${escapeHtml(school.nome)} · ${escapeHtml(dataDeHojeExtenso())}</p>
       </div>
       <span style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="attendance-btn" style="white-space:nowrap;" data-action="hor-nova-avulsa">+ Aula avulsa</button>
         <button type="button" class="teacher-primary-btn" style="white-space:nowrap;background:#fff;color:var(--ink);border:1px solid rgba(18,32,50,.16);margin-top:0;" data-action="abrir-importar-turmas">${ICONS.upload} Importar turmas (PDF)</button>
         <button type="button" class="teacher-primary-btn" style="white-space:nowrap;margin-top:0;" data-action="abrir-criar-turma">Criar turma</button>
       </span>
     </div>
+    ${state.instTurmaStatusErro ? `<p class="teacher-error">${escapeHtml(state.instTurmaStatusErro)}</p>` : ""}
     <div class="grid-cards turma-cards-grid">${cards}</div>`;
 }
 
@@ -11576,6 +11584,10 @@ function turmaDetalheModal(){
           <span style="font-size:14.5px;color:var(--ink);font-weight:500;">${escapeHtml(nome)}</span>
         </div>`).join("")}</div>`
     : `<div class="teacher-empty-state"><strong>Nenhum aluno vinculado ainda.</strong><span>Abra a ficha do aluno (aba "Alunos") e use "Adicionar à turma".</span></div>`;
+  const aulasAvulsas = horarios.aulasAvulsasDaTurma(turma.id);
+  const aulasAvulsasHtml = aulasAvulsas.length
+    ? `<div class="card flush">${aulasAvulsas.map(a => `<div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span>${escapeHtml(a.tipoAula === "experimental" ? "Experimental" : "Reposição")}${a.alunoNome ? ` · ${escapeHtml(a.alunoNome)}` : ""} · ${escapeHtml((a.data || "").split("-").reverse().join("/"))} · ${escapeHtml(a.inicio || "")}${a.fim ? `–${escapeHtml(a.fim)}` : ""}</span><span style="display:flex;gap:6px;"><button type="button" class="attendance-btn" data-action="hor-editar-avulsa" data-id="${escapeHtml(a.id)}">Editar</button><button type="button" class="attendance-btn" data-action="hor-excluir-avulsa" data-id="${escapeHtml(a.id)}">Excluir</button></span></div>`).join("")}</div>`
+    : `<p class="section-eyebrow">Nenhuma aula avulsa cadastrada para esta turma.</p>`;
 
   return `
   <div class="aluno-modal-backdrop" data-action="fechar-turma-detalhe-modal">
@@ -11585,12 +11597,22 @@ function turmaDetalheModal(){
           <h2>${escapeHtml(turma.nome)}</h2>
           <p class="section-eyebrow" style="margin:2px 0 0;">${escapeHtml(tituloDoCurso(state.data.escolas?.[state.escolaSelecionadaId]?.catalogo, turma.disciplina || ""))}${turma.disciplina && turma.horario ? " · " : ""}${escapeHtml(turma.horario || "")}${turma.sala ? ` · Sala ${escapeHtml(turma.sala)}` : ""}</p>
         </div>
-        <button type="button" class="secretaria-modal-close" style="color:var(--slate);" data-action="fechar-turma-detalhe-modal" aria-label="Fechar">${ICONS.close}</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="attendance-btn" style="display:flex;align-items:center;gap:8px;padding:6px 9px;" data-action="hor-toggle-turma-ativa" data-t="${escapeHtml(turma.id)}" aria-label="${turma.ativa === false || turma.desativada ? "Reativar" : "Desativar"} turma ${escapeHtml(turma.nome)}" aria-pressed="${turma.ativa !== false && !turma.desativada}" ${state.instTurmaAtivandoId===turma.id?"disabled":""}>
+            <span aria-hidden="true" style="display:inline-flex;align-items:center;width:40px;height:24px;padding:3px;border-radius:99px;background:${turma.ativa === false || turma.desativada ? "#8B929B" : "#3E7A57"};transition:background .15s;"><span style="display:block;width:18px;height:18px;border-radius:50%;background:#fff;transform:translateX(${turma.ativa === false || turma.desativada ? "0" : "16px"});transition:transform .15s;"></span></span>
+            <span>${turma.ativa === false || turma.desativada ? "Inativa" : "Ativa"}</span>
+          </button>
+          <button type="button" class="secretaria-modal-close" style="color:var(--slate);" data-action="fechar-turma-detalhe-modal" aria-label="Fechar">${ICONS.close}</button>
+        </div>
       </div>
       ${turma.descricao ? `<div class="aluno-modal-section"><p style="margin:0;font-size:13.5px;color:var(--slate);white-space:pre-wrap;">${escapeHtml(turma.descricao)}</p></div>` : ""}
       <div class="aluno-modal-section">
         <h3 class="teacher-label">${alunos.length} aluno${alunos.length===1?"":"s"}</h3>
         ${listaAlunosHtml}
+      </div>
+      <div class="aluno-modal-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h3 class="teacher-label" style="margin:0;">Aulas avulsas</h3><button type="button" class="attendance-btn" data-action="hor-nova-avulsa" data-t="${escapeHtml(turma.id)}">+ Nova aula</button></div>
+        <div style="margin-top:8px;">${aulasAvulsasHtml}</div>
       </div>
     </div>
   </div>`;
