@@ -1392,7 +1392,8 @@ export function criarHorarios(ctx){
   }
   async function alternarAtividadeTurma(id){
     const e=eu(), t=turmaPorId(id); if(e.papel!=="instituicao" || !t || state.instTurmaAtivandoId) return;
-    const ativa=!(t.ativa===false || t.desativada);
+    // Novo estado = o contrário do atual (estava inativa → reativa; estava ativa → desativa).
+    const ativa=(t.ativa===false || !!t.desativada);
     state.instTurmaAtivandoId=id; state.instTurmaStatusErro=""; render();
     try{
       const patchAtividade={ativa,atividadeAtualizadaEm:new Date().toISOString(),atividadeAtualizadaPorId:e.uid};
