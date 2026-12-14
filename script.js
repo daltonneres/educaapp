@@ -487,6 +487,14 @@ const ICONS = {
   fileText: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>`,
   award: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="m9 13.5-1.5 7L12 18l4.5 2.5-1.5-7"/></svg>`,
   star: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  // Aba Horários: reposição, aula experimental, lembrete, anotação, nova turma
+  repor: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>`,
+  experimental: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 9.5-4.9"/><path d="M18 13l1 2.6 2.6 1-2.6 1L18 20.2l-1-2.6-2.6-1 2.6-1Z"/></svg>`,
+  bell: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+  note: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/><path d="M7 13h8"/><path d="M7 17h5"/></svg>`,
+  plus: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
+  userOne: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>`,
+  phone: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>`,
   horarios: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>`,
 };
 
@@ -6002,7 +6010,7 @@ function renderInstituicao(){
     navAction: "set-inst-tab",
     schoolBadge: `${ICONS.pinSmall} ${escapeHtml(school.nome)} — ${escapeHtml(school.uf)}`,
     schoolBadgeClickable: temMaisDeUmaEscola,
-  }) + horarios.modais() + alunoDetalheModal() + turmaDetalheModal() + professorTurmasModal() + editarProfessorModal() + fichaUsuarioModal() + aniversarioMsgModal() + importarTurmasModal() + responsavelVinculoModal() + acessoUsuarioModal() + contratoModal(state.contrato, {
+  }) + alunoDetalheModal() + turmaDetalheModal() + horarios.modais() + professorTurmasModal() + editarProfessorModal() + fichaUsuarioModal() + aniversarioMsgModal() + importarTurmasModal() + responsavelVinculoModal() + acessoUsuarioModal() + contratoModal(state.contrato, {
     cursos: cursosEModalidadesDaEscola(school?.nome || ""),
     alunos: state.instAlunos || [],
     turmas: state.instTurmas || [],
@@ -11561,7 +11569,8 @@ function turmasView(school){
         <p class="section-eyebrow">${escapeHtml(school.nome)} · ${escapeHtml(dataDeHojeExtenso())}</p>
       </div>
       <span style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="attendance-btn" style="white-space:nowrap;" data-action="hor-nova-avulsa">+ Aula avulsa</button>
+        <button type="button" class="attendance-btn hor-btn-repo" style="white-space:nowrap;" data-action="hor-nova-reposicao" title="Aula extra de uma turma — para todos ou um aluno">${ICONS.repor} Reposição</button>
+        <button type="button" class="attendance-btn hor-btn-exp" style="white-space:nowrap;" data-action="hor-nova-experimental" title="Aula para quem ainda não é aluno">${ICONS.experimental} Aula experimental</button>
         <button type="button" class="teacher-primary-btn" style="white-space:nowrap;background:#fff;color:var(--ink);border:1px solid rgba(18,32,50,.16);margin-top:0;" data-action="abrir-importar-turmas">${ICONS.upload} Importar turmas (PDF)</button>
         <button type="button" class="teacher-primary-btn" style="white-space:nowrap;margin-top:0;" data-action="abrir-criar-turma">Criar turma</button>
       </span>
@@ -11586,8 +11595,14 @@ function turmaDetalheModal(){
     : `<div class="teacher-empty-state"><strong>Nenhum aluno vinculado ainda.</strong><span>Abra a ficha do aluno (aba "Alunos") e use "Adicionar à turma".</span></div>`;
   const aulasAvulsas = horarios.aulasAvulsasDaTurma(turma.id);
   const aulasAvulsasHtml = aulasAvulsas.length
-    ? `<div class="card flush">${aulasAvulsas.map(a => `<div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span>${escapeHtml(a.tipoAula === "experimental" ? "Experimental" : "Reposição")}${a.alunoNome ? ` · ${escapeHtml(a.alunoNome)}` : ""} · ${escapeHtml((a.data || "").split("-").reverse().join("/"))} · ${escapeHtml(a.inicio || "")}${a.fim ? `–${escapeHtml(a.fim)}` : ""}</span><span style="display:flex;gap:6px;"><button type="button" class="attendance-btn" data-action="hor-editar-avulsa" data-id="${escapeHtml(a.id)}">Editar</button><button type="button" class="attendance-btn" data-action="hor-excluir-avulsa" data-id="${escapeHtml(a.id)}">Excluir</button></span></div>`).join("")}</div>`
-    : `<p class="section-eyebrow">Nenhuma aula avulsa cadastrada para esta turma.</p>`;
+    ? `<div class="card flush">${aulasAvulsas.map(a => {
+        const exp = a.tipoAula === "experimental";
+        return `<div class="row hor-turma-avulsa">
+          <span class="hor-turma-avulsa-txt"><span class="hor-badge ${exp ? "exp" : "repo"}">${exp ? ICONS.experimental : ICONS.repor}${escapeHtml(horarios.descreverAvulsa(a))}</span> ${escapeHtml((a.data || "").split("-").reverse().join("/"))} · ${escapeHtml(a.inicio || "")}${a.fim ? `–${escapeHtml(a.fim)}` : ""}</span>
+          <span style="display:flex;gap:6px;"><button type="button" class="attendance-btn" data-action="hor-editar-avulsa" data-id="${escapeHtml(a.id)}">${ICONS.pencil} Editar</button><button type="button" class="attendance-btn" data-action="hor-excluir-avulsa" data-id="${escapeHtml(a.id)}">${ICONS.trash} Excluir</button></span>
+        </div>`;
+      }).join("")}</div>`
+    : `<p class="section-eyebrow">Nenhuma reposição ou aula experimental marcada para esta turma.</p>`;
 
   return `
   <div class="aluno-modal-backdrop" data-action="fechar-turma-detalhe-modal">
@@ -11611,7 +11626,7 @@ function turmaDetalheModal(){
         ${listaAlunosHtml}
       </div>
       <div class="aluno-modal-section">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h3 class="teacher-label" style="margin:0;">Aulas avulsas</h3><button type="button" class="attendance-btn" data-action="hor-nova-avulsa" data-t="${escapeHtml(turma.id)}">+ Nova aula</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h3 class="teacher-label" style="margin:0;">Reposições e aulas experimentais</h3><span style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="attendance-btn hor-btn-repo" data-action="hor-nova-reposicao" data-t="${escapeHtml(turma.id)}">${ICONS.repor} Reposição</button><button type="button" class="attendance-btn hor-btn-exp" data-action="hor-nova-experimental" data-t="${escapeHtml(turma.id)}">${ICONS.experimental} Experimental</button></span></div>
         <div style="margin-top:8px;">${aulasAvulsasHtml}</div>
       </div>
     </div>

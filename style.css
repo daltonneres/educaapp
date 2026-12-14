@@ -2345,6 +2345,84 @@ textarea.teacher-text-input { resize: vertical; font-family: inherit; }
   .hor-aula, .hor-bloco, .hor-mes-dia { transition: none; }
 }
 
+/* ---- Reposições e aulas experimentais ----
+   Duas cores fixas para bater o olho: azul = reposição, roxo = experimental. */
+:root { --hor-repo: #2F6FA8; --hor-repo-bg: rgba(47, 111, 168, .11); --hor-exp: #7A4FB0; --hor-exp-bg: rgba(122, 79, 176, .11); }
+.hor-acoes .attendance-btn, .hor-acoes .teacher-primary-btn,
+.hor-btn-repo, .hor-btn-exp, .hor-modal-acoes .attendance-btn { display: inline-flex; align-items: center; gap: 6px; }
+.hor-acoes svg, .hor-aula-acoes svg, .hor-modal-acoes svg, .hor-btn-repo svg, .hor-btn-exp svg, .hor-intro .teacher-primary-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+.hor-btn-repo { color: var(--hor-repo); border-color: rgba(47, 111, 168, .35); }
+.hor-btn-exp { color: var(--hor-exp); border-color: rgba(122, 79, 176, .35); }
+.hor-btn-repo:hover { background: var(--hor-repo-bg); }
+.hor-btn-exp:hover { background: var(--hor-exp-bg); }
+
+.hor-subtabs { margin: 4px 0 16px; }
+.hor-subtabs .subtab-btn { min-height: 42px; }
+.hor-sub-qtd { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
+
+.hor-badge { display: inline-flex; align-items: center; gap: 4px; }
+.hor-badge svg { width: 12px; height: 12px; flex-shrink: 0; }
+.hor-badge.repo { background: var(--hor-repo-bg); color: var(--hor-repo); }
+.hor-badge.exp { background: var(--hor-exp-bg); color: var(--hor-exp); }
+.hor-faixa.repo { background: var(--hor-repo-bg); border-color: rgba(47, 111, 168, .3); }
+.hor-faixa.exp { background: var(--hor-exp-bg); border-color: rgba(122, 79, 176, .3); }
+.hor-bloco.repo { background: var(--hor-repo-bg); }
+.hor-bloco.exp { background: var(--hor-exp-bg); border-left-color: var(--hor-exp); }
+.hor-bloco-flag { display: inline-flex; align-items: center; gap: 3px; }
+.hor-bloco-flag svg { width: 10px; height: 10px; }
+.hor-bloco-flag.repo { background: rgba(47, 111, 168, .18); color: var(--hor-repo); }
+.hor-bloco-flag.exp { background: rgba(122, 79, 176, .18); color: var(--hor-exp); }
+.hor-legenda i.exp, .hor-mes-marcas i.exp { background: var(--hor-exp); }
+
+/* faixa de apresentação no topo de cada sub-aba */
+.hor-intro { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(18, 32, 50, .08); background: #fff; }
+.hor-intro > div { flex: 1 1 260px; min-width: 0; }
+.hor-intro > div > strong { display: block; font-size: 15px; color: var(--ink); }
+.hor-intro p { margin: 3px 0 0; font-size: 13.5px; color: var(--slate); }
+.hor-intro .teacher-primary-btn { margin-top: 0; }
+.hor-intro-icone { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+.hor-intro-icone svg { width: 22px; height: 22px; }
+.hor-intro.repo .hor-intro-icone { background: var(--hor-repo-bg); color: var(--hor-repo); }
+.hor-intro.exp .hor-intro-icone { background: var(--hor-exp-bg); color: var(--hor-exp); }
+
+/* lista de reposições / experimentais */
+.hor-lista-titulo { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; font-size: 14px; color: var(--ink); }
+.hor-lista-titulo span { padding: 1px 8px; border-radius: 999px; background: rgba(18, 32, 50, .07); color: var(--slate); font-size: 12px; }
+.hor-lista { display: flex; flex-direction: column; gap: 10px; }
+.hor-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); background: #fff; border: 1px solid rgba(18, 32, 50, .08); border-left: 4px solid var(--hor-repo); border-radius: 14px; overflow: hidden; }
+.hor-item.exp { border-left-color: var(--hor-exp); }
+.hor-item.passada { opacity: .72; }
+.hor-item-data { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 10px 4px; background: rgba(18, 32, 50, .035); color: var(--slate); font-size: 11.5px; font-weight: 600; text-transform: capitalize; }
+.hor-item-data strong { font-family: var(--font-display); font-size: 24px; font-weight: 500; color: var(--ink); line-height: 1.1; }
+.hor-item-corpo { padding: 12px 16px 14px; min-width: 0; }
+.hor-item-titulo { font-size: 15.5px; color: var(--ink); }
+.hor-anteriores { margin-top: 18px; }
+.hor-anteriores summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--slate); margin-bottom: 10px; }
+
+/* escolha em cartões (Turma toda / Apenas um aluno; Individual / Com turma) */
+.hor-escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.hor-escolha-op { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1.5px solid rgba(18, 32, 50, .12); border-radius: 12px; background: #fff; font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: border-color .15s, background .15s; }
+.hor-escolha-op:hover { border-color: var(--gold); }
+.hor-escolha-op.ativo { border-color: var(--navy); background: rgba(14, 32, 56, .05); box-shadow: 0 0 0 1px var(--navy) inset; }
+.hor-escolha-op strong { display: block; font-size: 13.5px; }
+.hor-escolha-op small { display: block; margin-top: 1px; color: var(--slate); font-size: 12px; }
+.hor-escolha-icone { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; background: rgba(18, 32, 50, .06); color: var(--slate); }
+.hor-escolha-icone svg { width: 18px; height: 18px; }
+.hor-escolha-op.ativo .hor-escolha-icone { background: var(--navy); color: #fff; }
+
+/* detalhe da turma (secretaria) */
+.hor-turma-avulsa { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hor-turma-avulsa-txt { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
+.hor-turma-avulsa .attendance-btn { display: inline-flex; align-items: center; gap: 5px; }
+
+@media (max-width: 640px) {
+  .hor-subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .hor-subtabs .subtab-btn { flex: 0 0 auto; }
+  .hor-escolha { grid-template-columns: 1fr; }
+  .hor-intro .teacher-primary-btn { width: 100%; justify-content: center; }
+  .hor-acoes { width: 100%; }
+}
+
 /* ---------- Suporte & feedback (aluno / responsável / professor) ---------- */
 .suporte-btn {
     width: 100%;
