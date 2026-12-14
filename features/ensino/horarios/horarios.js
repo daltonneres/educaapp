@@ -1396,7 +1396,7 @@ export function criarHorarios(ctx){
     const ativa=(t.ativa===false || !!t.desativada);
     state.instTurmaAtivandoId=id; state.instTurmaStatusErro=""; render();
     try{
-      const patchAtividade={ativa,atividadeAtualizadaEm:new Date().toISOString(),atividadeAtualizadaPorId:e.uid};
+      const patchAtividade={ativa,inativadaEm:ativa?"":new Date().toISOString(),atividadeAtualizadaEm:new Date().toISOString(),atividadeAtualizadaPorId:e.uid};
       if(ativa){ patchAtividade.desativada=false; patchAtividade.desativadaEm=""; patchAtividade.desativadaMotivo=""; }
       await updateDoc(doc(db,"turmas",id),patchAtividade);
       atualizarTurmaLocal(id,patchAtividade);

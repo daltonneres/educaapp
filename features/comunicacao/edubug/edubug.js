@@ -31,6 +31,13 @@
      • ANIVERSÁRIOS (equipe): sinalzinho 🎂 no botão quando tem aniversário
        hoje, aviso ao abrir (hoje e amanhã) com botão de parabéns no
        WhatsApp, e consulta (“quem faz aniversário amanhã?”);
+     • CONVERSA: lembra o assunto da resposta anterior ("e onde fica?", "e se eu
+       errar?"), aceita erro de digitação e abreviações (vc, pq, n, boletooo);
+     • "TEM COMO...?" / "queria que o app...": se existe, explica; se não,
+       faz 2 perguntas e monta um PEDIDO DE NOVA FUNÇÃO (WhatsApp da secretaria,
+       ou texto para copiar, no caso da equipe). Não promete nada: quem avalia é
+       o suporte técnico. Também fica registrado em "o que ensinar ao Edubug";
+     • imagens: NÃO lê (precisaria de IA externa); pede o texto do erro;
      • quando não entende, diz que não achou e oferece a secretaria.
 
    Como se encaixa no app:
@@ -48,6 +55,8 @@
 
 /* Logo do Edubug: coloque a imagem na pasta imgs/ (ex.: imgs/edubug.jpeg).
    Ele tenta estes nomes em ordem; se nenhum existir, fica o 🐞. */
+import { criarCerebro } from "./cerebro.js";
+
 const LOGOS = ["imgs/edubug.jpeg", "imgs/edubug.jpg", "imgs/Edubug.jpeg", "imgs/Edubug.jpg", "imgs/EduBug.jpeg", "imgs/EduBug.jpg", "imgs/edubug.png"];
 
 const TELAS = ["aluno", "familia", "professor", "instituicao"];
@@ -142,12 +151,15 @@ const GRUPOS = [
   ["responsavel", "familia", "pai", "mae"],
   ["importar", "importacao", "pdf", "planilha", "lote"],
   ["erro", "problema", "travou", "falha", "salvar", "permissao", "bug"],
+  ["errar", "errei", "errado", "errada", "corrigir", "editar", "desfazer", "apagar", "trocar"],
+  ["permission", "denied", "permissao", "negado", "negada", "recusou", "bloqueou"],
   ["aluno", "matricula", "cadastro", "cadastrar", "idaluno", "ficha"],
 ];
 
 const PARADAS = new Set(("de da do das dos para pra por com sem que como qual quais uma uns umas ele ela eles elas meu minha meus minhas " +
   "nos nas nao sim mas mais muito tem tenho estou esta estao fazer faco faz posso consigo quero preciso gostaria onde quando " +
-  "aqui isso esse essa este esta ver vejo abrir abre mostrar mostra ajuda ajudar educa app site favor").split(" "));
+  "aqui isso esse essa este esta ver vejo abrir abre mostrar mostra ajuda ajudar educa app site favor " +
+  "deu dando deram apareceu aparece apareceram ficou fica tive recebi mostrou disse diz falou").split(" "));
 
 /* ---------------- texto ---------------- */
 const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -174,6 +186,20 @@ const FORMAS_VERBO = {
   mando: "enviar", envio: "enviar", manda: "enviar", anoto: "anotar", troco: "trocar", troca: "trocar", marco: "marcar",
   remarco: "remarcar", cancelo: "cancelar", edito: "editar", anexo: "anexar", publico: "publicar", imprimo: "imprimir",
 };
+
+/* Jeito de escrever no celular: "vc", "pq", "n consigo", "boletooo"… vira texto normal antes da busca. */
+const ABREV = {
+  vc: "voce", vcs: "voces", pq: "porque", pk: "porque", q: "que", tb: "tambem", tbm: "tambem", tmb: "tambem",
+  n: "nao", nn: "nao", naum: "nao", nao: "nao", hj: "hoje", msg: "mensagem", msgs: "mensagens", td: "tudo",
+  obg: "obrigado", obgd: "obrigado", blz: "beleza", pfv: "por favor", plmds: "por favor", kd: "cade",
+  qnd: "quando", qdo: "quando", mto: "muito", mt: "muito", dps: "depois", agr: "agora", fzr: "fazer",
+  cmo: "como", aki: "aqui", conseg: "consigo", cmg: "comigo", oq: "o que", dnv: "de novo", tlg: "ta ligado",
+};
+function limparTexto(texto){
+  return String(texto || "")
+    .replace(/(\p{L})\1{2,}/gu, "$1")                                   // boletooo -> boleto
+    .replace(/[\p{L}\p{N}]+/gu, (w) => ABREV[norm(w)] || w);            // vc -> voce, n -> nao
+}
 
 /* Distância de edição (com troca de letras vizinhas: "contarto" -> "contrato" = 1). */
 function distancia(a, b){
@@ -433,8 +459,8 @@ const GUIAS = [
     titulo: "Não consigo entrar no app",
     passos: [
       "Confira se o **e-mail e a senha** estão certos (sem espaço sobrando).",
-      "Se você tem e-mail de verdade, use **Esqueci a senha** na tela de login e siga o link que chegar.",
-      "Se o link não chega, ou o aluno não tem e-mail de verdade, a **secretaria troca a senha** na hora — eu deixo a mensagem pronta pra ela.",
+      "O app **não envia link** de senha por e-mail.",
+      "Quem troca é a **secretaria**: peça uma senha nova pra ela.",
     ] },
   { papeis: ["aluno", "responsavel"], quando: [["nota", "boletim"]],
     aba: "notas", titulo: "Notas e boletim",
@@ -480,6 +506,7 @@ const GUIAS = [
 export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SECRETARIA_WHATSAPP, whatsappLinkComTexto, aniversarios = () => [], enviarParabens = null }){
   const S = { pos: { r: 18, b: 18 }, arrastou: false, uid: "", aberto: false, msgs: [], digitando: false, fluxo: null, ultima: "", fila: Promise.resolve(), avisouAniv: "", parabenizados: new Set() };
   let raizDom = null;
+  const cerebro = criarCerebro({ manuais, palavras, expandir });
 
   /* ---------------- texto -> HTML seguro ---------------- */
   function formatar(texto){
@@ -542,7 +569,7 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
   /* ---------------- busca nos manuais ---------------- */
   function buscarManuais(stems){
     const ext = expandir(stems);
-    const lista = (manuais() || []).filter((m) => m.url && m.url !== "#" && String(m.url).startsWith("manuais/"));
+    const lista = (manuais() || []).filter((m) => m.url && m.url !== "#" && String(m.url).startsWith("docs/manuais/"));
     const pontuados = lista.map((m) => {
       const t = new Set(palavras(m.titulo));
       const d = new Set(palavras(m.descricao));
@@ -600,6 +627,32 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
     S.fluxo = null;
     const msg = textoZap("Ajuda no app", corpo);
     falar([bot(`Pronto! Vai assim para a secretaria:\n\n“${corpo}”`, botoesZap(msg))]);
+  }
+
+  /* ---------------- pedido de nova função (todos os perfis) ----------------
+     Não existe? O Edubug faz 2 perguntas e deixa o pedido pronto (WhatsApp da
+     secretaria, ou texto para copiar no caso da equipe). Quem avalia se dá para
+     criar é o suporte técnico — o Edubug não promete nada. */
+  function iniciarSugestao(texto){
+    registrar("sugestao", texto);
+    S.fluxo = { tipo: "sugestao", espera: "sug-onde", ideia: limparTexto(texto).trim().slice(0, 400) };
+    falar([bot("Não achei isso no que eu conheço, então pode ser que **ainda não exista**. Posso montar um **pedido de nova função** para a equipe avaliar. São só duas perguntas (digite **cancelar** para sair).\n\n**1.** Em que momento ou tela você precisaria disso?")]);
+  }
+
+  function mostrarSugestao(f){
+    S.fluxo = null;
+    registrar("sugestao-completa", `${f.ideia} | onde: ${f.onde} | por que: ${f.motivo}`);
+    const corpo = ["*Pedido de nova função*", "", `*O que eu gostaria:* ${f.ideia}`, `*Onde / quando:* ${f.onde}`, `*Por que ajuda:* ${f.motivo}`].join("\n");
+    const aviso = "Se dá para criar ou não, quem avalia é a equipe de suporte técnico; eu só deixo o pedido completo.";
+    if(contexto().papel === "instituicao"){
+      falar([bot(`Pronto! Este é o pedido:\n\n“${f.ideia}”\nOnde: ${f.onde}\nPor que ajuda: ${f.motivo}\n\n${aviso} Copie e envie ao suporte técnico.`,
+        opcoes([{ rotulo: "📋 Copiar pedido", eco: false, fn: () => {
+          const ok = () => falar([bot("Copiado! É só colar na conversa com o suporte. 👍")], { rapido: true });
+          try{ navigator.clipboard.writeText(corpo.replace(/\*/g, "")).then(ok, ok); }catch(e){ ok(); }
+        } }]))]);
+      return;
+    }
+    falar([bot(`Pronto! Vai assim para a secretaria:\n\n“${f.ideia}”\nOnde: ${f.onde}\nPor que ajuda: ${f.motivo}\n\n${aviso}`, botoesZap(textoZap("Sugestão de nova função", corpo)))]);
   }
 
   /* ---------------- ajuste de aula (professor) ---------------- */
@@ -1512,6 +1565,12 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
       f.alvoObs = ""; perguntarAnexos(); return true;
     }
     if(f.espera === "anexo-texto"){ montarAnexo(f, texto.trim().slice(0, 600)); return true; }
+    if(f.espera === "sug-onde"){
+      f.onde = texto.trim().slice(0, 300); f.espera = "sug-motivo";
+      await falar([bot("**2.** Que problema isso resolve ou quanto tempo te economizaria? (ex.: “hoje faço à mão e perco 20 minutos por semana”)")]);
+      return true;
+    }
+    if(f.espera === "sug-motivo"){ f.motivo = texto.trim().slice(0, 300); mostrarSugestao(f); return true; }
     if(f.espera === "zap-texto"){ mostrarZap(texto.trim().slice(0, 600)); return true; }
     if(f.espera === "ajuste-data"){
       const d = lerData(texto);
@@ -1545,6 +1604,7 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
     anexar: /\b(anex\w*|anot\w*|acrescent\w*|adicion\w*|registr\w*)\b.*\b(observacao|observacoes|informacao|anotacao|obs)\b|\b(observacao|anotacao) (da|na|sobre|do|no)\b/,
     ajuste: /\b(ajuste|corrigir|corrigi|errei|errada?) .*(aula|chamada|conteudo)|\bajuste de aula\b/,
     capacidades: /\b(o que (voce|vc|tu) (faz|sabe|pode)|como (voce|vc) (funciona|ajuda)|quem (e|eh) (voce|vc)|ajuda$|menu)\b/,
+    sugestao: /\b(sugest\w*|sugerir|seria (bom|legal|util|otimo|top)|queria que|gostaria que|poderia (ter|existir)|poderiam (ter|criar|colocar)|deveria (ter|existir)|falta (uma?|algo)|podiam (criar|colocar|adicionar)|tem como (criar|colocar|adicionar|incluir)|nova (funcao|funcionalidade|aba|tela))\b/,
     navVerbo: /\b(abrir|abre|ir|vai|leva|levar|me leva|mostrar|mostra|acessar|quero ver|onde (fica|esta|vejo|encontro|acho)|como (vejo|acesso))\b/,
   };
 
@@ -1565,16 +1625,21 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
   function corrigirStems(stems){
     const voc = vocabulario();
     return stems.map((s) => {
-      if(s.length < 4 || voc.has(s)) return s;
+      if(s.length < 4 || voc.has(s) || FORMAS_VERBO[s]) return s;
       const lim = s.length >= 7 ? 2 : 1;
-      let melhor = null, d0 = 99, empate = false;
+      let d0 = 99, candidatas = [];
       for(const w of voc){
         if(Math.abs(w.length - s.length) > lim) continue;
         const d = distancia(s, w);
-        if(d < d0){ d0 = d; melhor = w; empate = false; }
-        else if(d === d0 && w !== melhor) empate = true;
+        if(d < d0){ d0 = d; candidatas = [w]; }
+        else if(d === d0) candidatas.push(w);
       }
-      return melhor && d0 <= lim && !empate ? melhor : s;
+      if(d0 > lim || !candidatas.length) return s;
+      if(candidatas.length === 1) return candidatas[0];
+      // empate: letras trocadas de lugar ("contarto" -> "contrato") ganham de letra a mais/a menos ("contato")
+      const letras = (x) => x.split("").sort().join("");
+      const mesmas = candidatas.filter((w) => letras(w) === letras(s));
+      return mesmas.length === 1 ? mesmas[0] : s;
     });
   }
 
@@ -1596,6 +1661,7 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
       { rotulo: "✅ Resolveu", estilo: "ok", fn: () => { registrar("resolveu", S.busca?.texto); falar([bot("Que bom! 🐞 Se aparecer outra dúvida, é só chamar.")], { rapido: true }); } },
       { rotulo: "🔎 Quero mais detalhes", fn: () => { registrar("detalhes", S.busca?.texto); detalhar(); } },
     ];
+    if(S.busca?.sug) itens.push({ rotulo: "💡 Não é isso: pedir função", fn: () => iniciarSugestao(S.busca?.texto || S.ultima), eco: false });
     if(c.papel !== "instituicao") itens.push({ rotulo: "Falar com a secretaria", fn: () => iniciarZap(S.busca?.texto || S.ultima), eco: false });
     return bot(pergunta || "Isso resolveu a sua dúvida ou quer mais detalhes?", opcoes(itens));
   }
@@ -1682,21 +1748,25 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
     if(S.fluxo && S.fluxo.tipo) S.fluxo = null;   // mudou de assunto: abandona o fluxo anterior
 
     const c = contexto();
-    const t = norm(texto);
-    const stems = corrigirStems(palavras(texto));
+    const limpo = limparTexto(texto);
+    const t = norm(limpo);
+    // mensagens técnicas do banco: "Missing or insufficient permissions", "permissão negada"… = permission-denied
+    const textoBusca = String(limpo).replace(/missing or insufficient permissions?|insufficient permissions?|permiss[aã]o negada|sem permiss[aã]o|acesso negado|permission[ _]denied/gi, " permission-denied ");
+    const stems = corrigirStems(palavras(textoBusca));
     // "não consigo/consegue": 'consigo' é palavra ignorada na busca, então marcamos a dificuldade à parte
     if(/\bnao (consigo|consegu)/.test(t) && !stems.includes("consegue")) stems.push("consegue");
     // "como crio / lanço / mando…": soma o verbo no infinitivo, pra bater com os guias (mantém a palavra original)
     stems.slice().forEach((s) => { const b = FORMAS_VERBO[s]; if(b && !stems.includes(b)) stems.push(b); });
 
-    if(FALA.oi.test(t) && stems.length <= 1){
+    const stemsSemSaudacao = stems.filter((x) => ![ "boa", "bom", "tarde", "noite", "dia", "ola", "oii" ].includes(x));
+    if(FALA.oi.test(t) && stemsSemSaudacao.length <= 1){
       await falar([bot("Oi! 😊 Em que posso ajudar?", opcoes((SUGESTOES[c.papel] || []).map((r) => ({ rotulo: r, fn: () => receber(r), eco: false }))))]);
       return;
     }
     if(FALA.obrigado.test(t) && stems.length <= 1){ await falar([bot("Por nada! Se precisar, é só chamar. 🐞")]); return; }
     if(FALA.capacidades.test(t)){
       const extras = c.papel === "professor" ? "\n• Lanço a **chamada de hoje** perguntando aluno por aluno (ou ditando: “8A faltou Ana, conteúdo frações”)\n• **Repito a última aula** como base\n• **Anexo observações** da aula ou de um aluno\n• Monto o pedido de **ajuste de aula**" : "";
-      await falar([bot(`Sou o Edubug, o assistente virtual do Educa+. Posso:\n• Achar a resposta nos **manuais** do app\n• Te levar até a **aba** certa${c.papel === "professor" || c.papel === "instituicao" ? "\n• **Consultar o banco**: “a chamada da 8A foi feita?”, “quem faltou hoje?”, “chamadas pendentes”" : ""}${extras}${c.papel === "instituicao" ? "\n• Avisar os **aniversariantes** (hoje e amanhã) e abrir o WhatsApp com os parabéns" : ""}\n• Fazer **contas** (“15% de 480”, “média de 7, 8,5 e 6”) ou abrir a **calculadora** 🧮${c.papel !== "instituicao" ? "\n• Deixar a mensagem pronta pra **secretaria** no WhatsApp" : ""}\n\nÉ só escrever o que precisa.`)]);
+      await falar([bot(`Sou o Edubug, o assistente virtual do Educa+. Posso:\n• Achar a resposta nos **manuais** do app\n• Te levar até a **aba** certa${c.papel === "professor" || c.papel === "instituicao" ? "\n• **Consultar o banco**: “a chamada da 8A foi feita?”, “quem faltou hoje?”, “chamadas pendentes”" : ""}${extras}${c.papel === "instituicao" ? "\n• Avisar os **aniversariantes** (hoje e amanhã) e abrir o WhatsApp com os parabéns" : ""}\n• Fazer **contas** (“15% de 480”, “média de 7, 8,5 e 6”) ou abrir a **calculadora** 🧮${c.papel !== "instituicao" ? "\n• Deixar a mensagem pronta pra **secretaria** no WhatsApp" : ""}\n• Entender **erros de digitação** e jeito de falar de WhatsApp, e **continuar a conversa** (“e onde fica?”, “e se eu errar?”)\n• Dizer se uma função **existe** e, se não existir, montar um **pedido de nova função** para a equipe avaliar\n\nÉ só escrever o que precisa.`)]);
       return;
     }
     if(c.papel === "instituicao" && /(lacuna|nao soube|sem resposta|o que ensinar|ensinar.*edubug|edubug.*(nao sabe|aprender))/.test(t)){ await mostrarLacunas(); return; }
@@ -1719,43 +1789,82 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
       return;
     }
 
-    // ---- navegação + manuais ----
+    // imagem/print: ainda não leio imagens (precisaria de IA externa) — digo isso e peço o texto do erro
+    if(/\b(prints?|screenshot|captura de tela|imagem do erro|foto d[ao] (erro|tela))\b|\b(mandar|enviar|anexar) (uma |a )?(foto|imagem|print)\b/.test(t)){
+      await falar([bot("Ainda não consigo **ler imagens** por aqui 😕. Me ajuda assim: **digite o texto do erro** (principalmente o código entre parênteses, como **permission-denied**) ou descreva o que aparece na tela, que eu procuro a solução." + (c.papel === "instituicao" ? " Se for urgente, mande o print para o suporte técnico." : " Se preferir, abra o WhatsApp da secretaria e mande o print por lá."),
+        c.papel === "instituicao" ? undefined : opcoes([{ rotulo: "Falar com a secretaria", fn: () => iniciarZap(texto), eco: false }]))]);
+      return;
+    }
+
+    // ---- conversa: entende o tipo de pedido e responde direto ----
+    if(S.busca && /^(e )?(como( (eu )?faco)?( isso)?|explica( melhor)?|mais detalhes|nao entendi)\W*$/.test(t)){ await detalhar(); return; }
     S.ultima = texto;
-    const guia = acharGuia(c.papel, stems);
-    // se existe guia, a aba dele manda (resolve o empate tipo "Turmas" x "Cursos e turmas")
-    const aba = guia && ABAS[c.papel]?.[guia.aba] ? { chave: guia.aba, pts: 5 } : acharAba(c.papel, stems);
-    const manuaisAchados = buscarManuais(stems);
-    const comVerbo = FALA.navVerbo.test(t);
-    S.busca = { texto, stems, manuais: manuaisAchados, aba: aba ? aba.chave : null };
+    const ehErro = /\b(erro|problema|travou|sumiu|bug|falhou|deu ruim)\b|\bnao (consigo|consegue|funciona|abre|aparece|salva|carrega|vai)\b/.test(t);
+    const ehTem = /^(voces? )?(tem|da pra|da para|consigo|posso|existe|e possivel|tem como|o app)\b/.test(t);
+    const ehSug = FALA.sugestao.test(t);
+    const seguimento = !!(S.busca && Date.now() - (S.busca.em || 0) < 15 * 60 * 1000);
 
-    if(aba && (comVerbo || !manuaisAchados.length || aba.pts >= 5)){
-      const rot = ABAS[c.papel][aba.chave][0];
-      const bots = [bot(comVerbo && !manuaisAchados.length ? `Claro! Fica na aba **${rot}**.` : `Isso está na aba **${rot}**.`, opcoes([botaoAba(c.papel, aba.chave)]))];
-      if(manuaisAchados.length) bots.push(bot("Também achei nos manuais:", { tipo: "manuais", itens: manuaisAchados }));
-      bots.push(perguntarResolveu());
-      await falar(bots);
-      return;
-    }
-    if(manuaisAchados.length){
-      await falar([bot("Achei isso nos manuais:", { tipo: "manuais", itens: manuaisAchados }), perguntarResolveu()]);
-      return;
+    // "e onde fica?" logo depois de uma resposta: responde com a aba/manual do assunto anterior
+    if(seguimento && t.split(/\s+/).length <= 6 && /^(e )?(onde|em que (aba|tela)|qual (aba|tela))\b/.test(t)){
+      const ab = S.busca.aba && ABAS[c.papel]?.[S.busca.aba];
+      if(ab){ await falar([bot(`Fica na aba **${ab[0]}**. Vou te levar até lá:`, opcoes([botaoAba(c.papel, S.busca.aba)]))]); return; }
+      if(S.busca.manuais && S.busca.manuais[0]){ await falar([bot("Não tenho uma aba única para isso, mas o manual mostra onde clicar:", { tipo: "manuais", itens: [S.busca.manuais[0]] })]); return; }
     }
 
-    // ---- tem passo a passo mas não tem aba nem manual: responde direto ----
+    // o que confirmadamente NÃO existe (só acrescente o que foi conferido no código)
+    if(/\b(senha)\b/.test(t) && /\b(e ?mail|link)\b/.test(t)){
+      await falar([bot("Por e-mail não tem. O app não envia link de redefinição: quem troca a senha é a **secretaria**.",
+        c.papel === "instituicao" ? opcoes([botaoAba("instituicao", "senhas")]) : opcoes([{ rotulo: "Falar com a secretaria", fn: () => iniciarZap(texto), eco: false }]))]);
+      return;
+    }
+
+    let stemsUso = stems;
+    let guia = acharGuia(c.papel, stems);
+    let achado = guia ? null : await cerebro.procurar(stems);
+    // pergunta curta logo depois de outra ("e se eu errar?"): junta com o assunto anterior
+    if(!guia && !achado && seguimento && stems.length <= 3){
+      const comb = [...new Set([...stems, ...(S.busca.stems || [])])];
+      const g2 = acharGuia(c.papel, comb);
+      const a2 = g2 ? null : await cerebro.procurar(comb);
+      if(g2 || a2){ guia = g2; achado = a2; stemsUso = comb; }
+    }
+    if(guia && !achado) achado = await cerebro.procurar(stemsUso);
+    const aba = guia && ABAS[c.papel]?.[guia.aba] ? { chave: guia.aba, pts: 5 } : acharAba(c.papel, stemsUso);
+    const manuaisAchados = achado ? [achado.manual] : buscarManuais(stemsUso).slice(0, 1);
+    S.busca = { texto, stems: stemsUso, manuais: manuaisAchados, aba: aba ? aba.chave : null, em: Date.now(), sug: ehTem || ehSug };
+    const abre = ehErro ? "Dá pra resolver sim. " : ehTem ? "Tem sim! 😊 " : "";
+
     if(guia){
-      await falar([bot("Tenho um passo a passo para isso:")]);
+      if(abre) await falar([bot(abre + (ehErro ? "Tenta assim:" : "Olha como faz:"))]);
       await detalhar();
       return;
     }
+    const irAba = aba ? opcoes([botaoAba(c.papel, aba.chave)]) : undefined;
+    if(achado){
+      await falar([
+        bot(`${ehErro ? "Achei sobre isso. " : ehSug ? "Isso parece já existir! 😊 " : ""}**${achado.titulo}**\n\n${achado.texto}`, irAba),
+        bot("Se quiser ver completo:", { tipo: "manuais", itens: [achado.manual] }),
+        perguntarResolveu("Ajudou?"),
+      ]);
+      return;
+    }
+    if(aba && !ehErro){
+      const rot = ABAS[c.papel][aba.chave][0];
+      if(ehSug){ iniciarSugestao(texto); return; }
+      await falar([bot(ehTem ? `Não tenho certeza se dá pra fazer exatamente isso. O mais perto que conheço é a aba **${rot}**. Se não for isso, posso montar um pedido de nova função.` : `Isso fica na aba **${rot}**.`,
+        ehTem ? opcoes([botaoAba(c.papel, aba.chave), { rotulo: "💡 Pedir essa função", fn: () => iniciarSugestao(texto), eco: false }]) : irAba)]);
+      return;
+    }
 
-    // ---- não achou ----
+    // ---- não sabe: fala a verdade ----
+    if(ehSug){ iniciarSugestao(texto); return; }
     registrar("nao-achou", texto);
     const ops = c.papel === "instituicao"
       ? [botaoAba("instituicao", "perfil")]
       : [{ rotulo: "Falar com a secretaria", fn: () => iniciarZap(S.ultima), eco: false }];
-    await falar([bot(c.papel === "instituicao"
-      ? "Não achei isso nos manuais. Tente com outras palavras (ex.: “senha”, “boleto”, “contrato”) ou veja a lista completa em **Meu perfil**. Se for um erro, mande o print para o suporte técnico."
-      : "Não achei isso nos manuais. Tente com outras palavras (ex.: “senha”, “boleto”, “nota”) ou, se preferir, eu deixo a mensagem pronta para a secretaria.", opcoes(ops))]);
+    const fim = c.papel === "instituicao" ? " Se for urgente, mande um print pro suporte técnico." : " Posso deixar a mensagem pronta pra secretaria.";
+    if(ehTem) ops.unshift({ rotulo: "💡 Pedir essa função", fn: () => iniciarSugestao(texto), eco: false });
+    await falar([bot((ehErro ? "Esse problema eu ainda não sei resolver." : ehTem ? "Não achei essa função no que eu conheço, então não vou te prometer que tem. Se não existir, eu monto um **pedido de nova função** pra equipe avaliar." : "Essa eu ainda não sei. Me conta com outras palavras o que você quer fazer?") + fim, opcoes(ops))]);
   }
 
   /* ---------------- posição: arrastar o botão e a janela ---------------- */

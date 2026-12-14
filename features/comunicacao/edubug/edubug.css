@@ -187,3 +187,9 @@
 @media (prefers-reduced-motion:reduce){
   .eb-fab-aviso{animation:none}
 }
+
+/* Onde aparece o botão "Menu" (celular e tablet estreito, canto inferior direito),
+   o EduBug sobe para ficar logo acima dele em vez de cobrir um ao outro. */
+@media (max-width:900px){
+  .eb-fab{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+}

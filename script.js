@@ -927,76 +927,84 @@ const MANUAIS_CATEGORIAS = [
 
 const MANUAIS_INSTITUICAO = [
   // ---- Primeiros passos
-  { categoria: "inicio", tipo: "visual", titulo: "Tour pelo menu da equipe", descricao: "Mapa ilustrado de cada aba (Turmas, Calendário, Estatísticas, Financeiro, Alunos, Aniversários, Solicitações, Professores, Responsáveis, Contratos, Avaliações, Certificados, Gestão e Meu perfil) e para que cada uma serve.", url: "manuais/primeiros-passos.html#tour" },
-  { categoria: "inicio", tipo: "passo", titulo: "Entrar, trocar de unidade e sair", descricao: "Como fazer login, alternar entre Salto do Lontra e Nova Prata pelo selo da unidade no menu e sair da conta com segurança.", url: "manuais/primeiros-passos.html#entrar" },
-  { categoria: "inicio", tipo: "visual", titulo: "Como cada perfil enxerga o app", descricao: "Telas de aluno, responsável e professor ao lado da sua, para você saber exatamente o que a pessoa vê quando pede ajuda por telefone.", url: "manuais/primeiros-passos.html#perfis" },
-  { categoria: "inicio", tipo: "referencia", titulo: "Glossário do Educa+", descricao: "Curso, turma, IDALUNO, vínculo, competência, escopo do aviso, situação do contrato: os termos das telas em linguagem simples.", url: "manuais/primeiros-passos.html#glossario" },
+  { categoria: "inicio", tipo: "visual", titulo: "Tour pelo menu da equipe", descricao: "Mapa ilustrado de cada aba (Turmas, Calendário, Estatísticas, Financeiro, Alunos, Aniversários, Solicitações, Professores, Responsáveis, Contratos, Avaliações, Certificados, Gestão e Meu perfil) e para que cada uma serve.", url: "docs/manuais/primeiros-passos.html#tour" },
+  { categoria: "inicio", tipo: "passo", titulo: "Entrar, trocar de unidade e sair", descricao: "Como fazer login, alternar entre Salto do Lontra e Nova Prata pelo selo da unidade no menu e sair da conta com segurança.", url: "docs/manuais/primeiros-passos.html#entrar" },
+  { categoria: "inicio", tipo: "visual", titulo: "Como cada perfil enxerga o app", descricao: "Telas de aluno, responsável e professor ao lado da sua, para você saber exatamente o que a pessoa vê quando pede ajuda por telefone.", url: "docs/manuais/primeiros-passos.html#perfis" },
+  { categoria: "inicio", tipo: "referencia", titulo: "Glossário do Educa+", descricao: "Curso, turma, IDALUNO, vínculo, competência, escopo do aviso, situação do contrato: os termos das telas em linguagem simples.", url: "docs/manuais/primeiros-passos.html#glossario" },
 
   // ---- Cadastros e acessos
-  { categoria: "cadastros", tipo: "passo", titulo: "Cadastrar um aluno", descricao: "Curso, menino/menina (define a foto), contato, e-mail e senha provisória — e onde aparece o IDALUNO gerado.", url: "manuais/cadastros.html#aluno" },
-  { categoria: "cadastros", tipo: "passo", titulo: "Cadastrar responsável e vincular aos filhos", descricao: "Escolher os alunos, dar login ao responsável e ajustar os vínculos depois na aba Responsáveis.", url: "manuais/cadastros.html#responsavel" },
-  { categoria: "cadastros", tipo: "passo", titulo: "Cadastrar e editar professor", descricao: "Unidades, disciplinas, homem/mulher (foto), e-mail e senha; como editar depois e o que muda nas listas.", url: "manuais/cadastros.html#professor" },
-  { categoria: "cadastros", tipo: "passo", titulo: "Cadastrar outra pessoa da equipe", descricao: "Criar login administrativo para a unidade e o que esse acesso permite fazer.", url: "manuais/cadastros.html#equipe" },
-  { categoria: "cadastros", tipo: "passo", titulo: "Senhas & acessos: trocar senha, criar login, excluir", descricao: "Como resolver sozinha quem esqueceu a senha, quem não tem e-mail de verdade e quem precisa ser removido — e o que acontece com o acesso dela.", url: "manuais/cadastros.html#acessos" },
-  { categoria: "cadastros", tipo: "passo", titulo: "Importar turmas por PDF", descricao: "Enviar a lista de turmas, conferir a prévia, escolher o professor de cada linha e evitar turmas duplicadas.", url: "manuais/cadastros.html#importar-turmas" },
-  { professor: true, categoria: "cadastros", tipo: "passo", titulo: "Minha ficha e ficha do professor", descricao: "O que preencher (contato de emergência, alergias, tipo sanguíneo…), quem enxerga e como a secretaria abre a ficha de um professor.", url: "manuais/ficha.html" },
+  { categoria: "cadastros", tipo: "passo", titulo: "Cadastrar um aluno", descricao: "Curso, menino/menina (define a foto), contato, e-mail e senha provisória — e onde aparece o IDALUNO gerado.", url: "docs/manuais/cadastros.html#aluno" },
+  { categoria: "cadastros", tipo: "passo", titulo: "Cadastrar responsável e vincular aos filhos", descricao: "Escolher os alunos, dar login ao responsável e ajustar os vínculos depois na aba Responsáveis.", url: "docs/manuais/cadastros.html#responsavel" },
+  { categoria: "cadastros", tipo: "passo", titulo: "Cadastrar e editar professor", descricao: "Unidades, disciplinas, homem/mulher (foto), e-mail e senha; como editar depois e o que muda nas listas.", url: "docs/manuais/cadastros.html#professor" },
+  { categoria: "cadastros", tipo: "passo", titulo: "Cadastrar outra pessoa da equipe", descricao: "Criar login administrativo para a unidade e o que esse acesso permite fazer.", url: "docs/manuais/cadastros.html#equipe" },
+  { categoria: "cadastros", tipo: "passo", titulo: "Senhas & acessos: trocar senha, criar login, excluir", descricao: "Como resolver sozinha quem esqueceu a senha, quem não tem e-mail de verdade e quem precisa ser removido — e o que acontece com o acesso dela.", url: "docs/manuais/cadastros.html#acessos" },
+  { categoria: "cadastros", tipo: "passo", titulo: "Importar turmas por PDF", descricao: "Enviar a lista de turmas, conferir a prévia, escolher o professor de cada linha e evitar turmas duplicadas.", url: "docs/manuais/cadastros.html#importar-turmas" },
+  { categoria: "cadastros", tipo: "passo", titulo: "Senhas e login: reenviar acesso de aluno e responsável", descricao: "Quem esqueceu a senha: localizar pelo e-mail ou telefone, ver a senha guardada, enviar por WhatsApp, e-mail ou copiar, e criar logins que faltam.", url: "docs/manuais/senhas-e-login.html" },
+  { categoria: "cadastros", tipo: "passo", titulo: "Padronizar e recriar logins em lote", descricao: "Gerar login de todos que não têm, recriar quem está com senha não registrada e padronizar logins fora do padrão.", url: "docs/manuais/senhas-e-login.html#lote" },
+  { professor: true, categoria: "cadastros", tipo: "passo", titulo: "Minha ficha e ficha do professor", descricao: "O que preencher (contato de emergência, alergias, tipo sanguíneo…), quem enxerga e como a secretaria abre a ficha de um professor.", url: "docs/manuais/ficha.html" },
 
   // ---- Turmas, alunos e calendário
-  { categoria: "rotina", tipo: "passo", titulo: "Criar e ajustar turmas", descricao: "Nome, horário, sala e disciplina; colocar e tirar alunos de uma turma; quando excluir.", url: "manuais/rotina.html#turmas" },
-  { categoria: "rotina", tipo: "visual", titulo: "Ficha do aluno por dentro", descricao: "Dados, turma, contato, aniversário, situação do contrato e financeiro — o que dá para editar em cada campo.", url: "manuais/rotina.html#ficha-aluno" },
-  { categoria: "rotina", tipo: "passo", titulo: "Publicar solicitações para as famílias", descricao: "Avisos gerais (assinar contrato, preencher a ficha, entregar documentos): modelos prontos, botão que leva à aba certa, corrigir, desativar e o que a família vê.", url: "manuais/solicitacoes.html" },
-  { categoria: "rotina", tipo: "passo", titulo: "Lançar itens no calendário da unidade", descricao: "Dia sem aula, prova, atividade e aviso; escolher quem recebe (alunos, responsáveis, professores) e por curso.", url: "manuais/rotina.html#calendario-unidade" },
-  { categoria: "rotina", tipo: "visual", titulo: "Como o calendário aparece para a família", descricao: "Cores de presença, faltas justificadas, ícone de observação do professor e os avisos da escola vistos pelo responsável.", url: "manuais/rotina.html#calendario-familia" },
+  { categoria: "rotina", tipo: "passo", titulo: "Criar e ajustar turmas", descricao: "Nome, horário, sala e disciplina; colocar e tirar alunos de uma turma; quando excluir.", url: "docs/manuais/rotina.html#turmas" },
+  { categoria: "rotina", tipo: "passo", titulo: "Cursos e modalidades da unidade", descricao: "Criar, renomear, desativar e excluir cursos e combos (modalidades); por que o nome do curso em uso não muda.", url: "docs/manuais/cursos-e-turmas.html#cursos" },
+  { categoria: "rotina", tipo: "passo", titulo: "Salas e dados das turmas", descricao: "Cadastrar salas, editar nome, curso e sala de cada turma e entender o aviso de conflito de sala.", url: "docs/manuais/cursos-e-turmas.html#salas" },
+  { categoria: "rotina", tipo: "visual", titulo: "Ficha do aluno por dentro", descricao: "Dados, turma, contato, aniversário, situação do contrato e financeiro — o que dá para editar em cada campo.", url: "docs/manuais/rotina.html#ficha-aluno" },
+  { categoria: "rotina", tipo: "passo", titulo: "Publicar solicitações para as famílias", descricao: "Avisos gerais (assinar contrato, preencher a ficha, entregar documentos): modelos prontos, botão que leva à aba certa, corrigir, desativar e o que a família vê.", url: "docs/manuais/solicitacoes.html" },
+  { categoria: "rotina", tipo: "passo", titulo: "Lançar itens no calendário da unidade", descricao: "Dia sem aula, prova, atividade e aviso; escolher quem recebe (alunos, responsáveis, professores) e por curso.", url: "docs/manuais/rotina.html#calendario-unidade" },
+  { categoria: "rotina", tipo: "visual", titulo: "Como o calendário aparece para a família", descricao: "Cores de presença, faltas justificadas, ícone de observação do professor e os avisos da escola vistos pelo responsável.", url: "docs/manuais/rotina.html#calendario-familia" },
 
   // ---- Horários e agenda
-  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Aba Horários: agenda do dia, da semana e do mês", descricao: "Navegar pela agenda, filtrar por turma ou professor, abrir a ficha da aula e ir direto para a chamada.", url: "manuais/horarios.html" },
-  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Remarcar ou cancelar uma aula", descricao: "Só aquele dia, cancelamento ou mudança do horário fixo; aviso de conflito e como voltar ao horário normal.", url: "manuais/horarios.html#alterar" },
-  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Lembretes e avisos para a turma", descricao: "Enviar recado que aparece no calendário dos alunos e responsáveis da turma.", url: "manuais/horarios.html#lembrete" },
-  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Criar turma com dias e horários", descricao: "Nome, professor, disciplina, sala, encontros da semana e alunos; como resolver \"Turmas sem horário definido\".", url: "manuais/horarios.html#turma" },
-  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Anotações pessoais", descricao: "Anotações que só você vê, soltas ou ligadas a uma turma.", url: "manuais/horarios.html#anotacoes" },
-  { categoria: "horarios", tipo: "referencia", titulo: "Como avisar as famílias: qual ferramenta usar", descricao: "Horários, Calendário da unidade ou Comunicados: quando usar cada um e quem recebe.", url: "manuais/avisar-familias.html" },
+  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Aba Horários: agenda do dia, da semana e do mês", descricao: "Navegar pela agenda, filtrar por turma ou professor, abrir a ficha da aula e ir direto para a chamada.", url: "docs/manuais/horarios.html" },
+  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Remarcar ou cancelar uma aula", descricao: "Só aquele dia, cancelamento ou mudança do horário fixo; aviso de conflito e como voltar ao horário normal.", url: "docs/manuais/horarios.html#alterar" },
+  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Lembretes e avisos para a turma", descricao: "Enviar recado que aparece no calendário dos alunos e responsáveis da turma.", url: "docs/manuais/horarios.html#lembrete" },
+  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Criar turma com dias e horários", descricao: "Nome, professor, disciplina, sala, encontros da semana e alunos; como resolver \"Turmas sem horário definido\".", url: "docs/manuais/horarios.html#turma" },
+  { professor: true, categoria: "horarios", tipo: "passo", titulo: "Anotações pessoais", descricao: "Anotações que só você vê, soltas ou ligadas a uma turma.", url: "docs/manuais/horarios.html#anotacoes" },
+  { categoria: "horarios", tipo: "visual", titulo: "Relatório do dia: quem fez a chamada hoje", descricao: "Aulas previstas, chamadas feitas e pendentes, quem faltou e o que fazer com chamada atrasada (inclusive o prazo de 15 dias do professor).", url: "docs/manuais/relatorio-do-dia.html" },
+  { categoria: "horarios", tipo: "referencia", titulo: "Como avisar as famílias: qual ferramenta usar", descricao: "Horários, Calendário da unidade ou Comunicados: quando usar cada um e quem recebe.", url: "docs/manuais/avisar-familias.html" },
 
   // ---- Financeiro
-  { categoria: "financeiro", tipo: "passo", titulo: "Lançar mensalidades", descricao: "Competência, valor e vencimento — pela aba Financeiro ou direto na ficha do aluno.", url: "manuais/financeiro.html#lancar" },
-  { categoria: "financeiro", tipo: "passo", titulo: "Anexar Pix copia e cola, código de barras e boleto", descricao: "O que dá para anexar em cada cobrança, limite de tamanho do PDF e como o responsável vê isso.", url: "manuais/financeiro.html#anexos" },
-  { categoria: "financeiro", tipo: "visual", titulo: "Boletos e cobranças: visão geral", descricao: "Onde fica a aba Financeiro, como a secretaria só lança e o que a família vê, mês a mês, com vencimento e forma de pagamento.", url: "manuais/financeiro-boletos.html" },
-  { categoria: "financeiro", tipo: "automatico", titulo: "Leitura automática do PDF do boleto", descricao: "Ao anexar o PDF, o app preenche código de barras, Pix, valor e vencimento sozinho. O que ele lê e quando precisa digitar à mão.", url: "manuais/financeiro-boletos.html#leitura" },
-  { categoria: "financeiro", tipo: "automatico", titulo: "Cobrança nova no dia 01 e aviso na tela", descricao: "A família vê a cobrança a partir do dia 01 do mês de referência e recebe um aviso ao entrar no app. Sem mensagem da secretaria.", url: "manuais/financeiro-boletos.html#dia-01" },
-  { categoria: "financeiro", tipo: "automatico", titulo: "Vencimentos no calendário do responsável", descricao: "O dia de vencimento de cada boleto aparece marcado com \"$\" no calendário, com valor e forma de pagamento.", url: "manuais/financeiro-boletos.html#calendario" },
+  { categoria: "financeiro", tipo: "passo", titulo: "Lançar mensalidades", descricao: "Competência, valor e vencimento — pela aba Financeiro ou direto na ficha do aluno.", url: "docs/manuais/financeiro.html#lancar" },
+  { categoria: "financeiro", tipo: "passo", titulo: "Anexar Pix copia e cola, código de barras e boleto", descricao: "O que dá para anexar em cada cobrança, limite de tamanho do PDF e como o responsável vê isso.", url: "docs/manuais/financeiro.html#anexos" },
+  { categoria: "financeiro", tipo: "visual", titulo: "Boletos e cobranças: visão geral", descricao: "Onde fica a aba Financeiro, como a secretaria só lança e o que a família vê, mês a mês, com vencimento e forma de pagamento.", url: "docs/manuais/financeiro-boletos.html" },
+  { categoria: "financeiro", tipo: "automatico", titulo: "Leitura automática do PDF do boleto", descricao: "Ao anexar o PDF, o app preenche código de barras, Pix, valor e vencimento sozinho. O que ele lê e quando precisa digitar à mão.", url: "docs/manuais/financeiro-boletos.html#leitura" },
+  { categoria: "financeiro", tipo: "automatico", titulo: "Cobrança nova no dia 01 e aviso na tela", descricao: "A família vê a cobrança a partir do dia 01 do mês de referência e recebe um aviso ao entrar no app. Sem mensagem da secretaria.", url: "docs/manuais/financeiro-boletos.html#dia-01" },
+  { categoria: "financeiro", tipo: "automatico", titulo: "Vencimentos no calendário do responsável", descricao: "O dia de vencimento de cada boleto aparece marcado com \"$\" no calendário, com valor e forma de pagamento.", url: "docs/manuais/financeiro-boletos.html#calendario" },
   
   // ---- Contratos
-  { categoria: "contratos", tipo: "passo", titulo: "Gerar um contrato pronto para assinar", descricao: "Escolher o CNPJ (que define unidade, endereço e sócia), preencher aluno, curso, horário e valores, e imprimir ou salvar em PDF.", url: "manuais/contratos.html#gerar" },
-  { categoria: "contratos", tipo: "passo", titulo: "Importar contratos em lote", descricao: "Enviar vários contratos de uma vez, conferir o que foi lido e corrigir o que veio errado antes de confirmar.", url: "manuais/contratos.html#importar" },
-  { categoria: "contratos", tipo: "passo", titulo: "Acompanhar assinaturas pendentes", descricao: "Mandar o PDF pelo WhatsApp, marcar como assinado quando voltar e o que fazer se a página for recarregada.", url: "manuais/contratos.html#assinaturas" },
+  { categoria: "contratos", tipo: "passo", titulo: "Gerar um contrato pronto para assinar", descricao: "Escolher o CNPJ (que define unidade, endereço e sócia), preencher aluno, curso, horário e valores, e imprimir ou salvar em PDF.", url: "docs/manuais/contratos.html#gerar" },
+  { categoria: "contratos", tipo: "passo", titulo: "Importar contratos em lote", descricao: "Enviar vários contratos de uma vez, conferir o que foi lido e corrigir o que veio errado antes de confirmar.", url: "docs/manuais/contratos.html#importar" },
+  { categoria: "contratos", tipo: "passo", titulo: "Acompanhar assinaturas pendentes", descricao: "Mandar o PDF pelo WhatsApp, marcar como assinado quando voltar e o que fazer se a página for recarregada.", url: "docs/manuais/contratos.html#assinaturas" },
 
   // ---- Acompanhamento pedagógico
-  { categoria: "pedagogico", tipo: "visual", titulo: "Estatísticas e alunos com faltas", descricao: "Leitura do painel dos últimos 30 dias e da lista de acompanhamento recomendado.", url: "manuais/pedagogico.html#estatisticas" },
-  { professor: true, categoria: "pedagogico", tipo: "passo", titulo: "Boletim de Inglês (Report Card)", descricao: "Quem preenche, os seis critérios, as notas do semestre, o feedback e o que o aluno e o responsável enxergam.", url: "manuais/pedagogico.html#boletim" },
-  { categoria: "pedagogico", tipo: "passo", titulo: "Avaliação institucional", descricao: "Abrir e bloquear respostas, criar perguntas próprias e ler o resultado consolidado sem identificar quem respondeu.", url: "manuais/pedagogico.html#avaliacao" },
-  { professor: true, categoria: "pedagogico", tipo: "passo", titulo: "Certificados", descricao: "Anexar o link do certificado (Drive) ao fim do módulo, por que a Recreação não entra e como a família pede o dela.", url: "manuais/pedagogico.html#certificados" },
-  { categoria: "pedagogico", tipo: "passo", titulo: "Aniversários e mensagem no WhatsApp", descricao: "Como a mensagem já vem pronta e para quem ela vai: o aluno, se tiver WhatsApp, ou o responsável.", url: "manuais/pedagogico.html#aniversarios" },
-  { professor: true, categoria: "pedagogico", tipo: "visual", titulo: "Do professor ao boletim: notas e atividades", descricao: "Como o professor lança atividades e notas nas duas etapas e como o boletim do aluno é montado a partir delas.", url: "manuais/pedagogico.html#notas" },
+  { categoria: "pedagogico", tipo: "visual", titulo: "Estatísticas e alunos com faltas", descricao: "Leitura do painel dos últimos 30 dias e da lista de acompanhamento recomendado.", url: "docs/manuais/pedagogico.html#estatisticas" },
+  { professor: true, categoria: "pedagogico", tipo: "passo", titulo: "Boletim de Inglês (Report Card)", descricao: "Quem preenche, os seis critérios, as notas do semestre, o feedback e o que o aluno e o responsável enxergam.", url: "docs/manuais/pedagogico.html#boletim" },
+  { categoria: "pedagogico", tipo: "passo", titulo: "Avaliação institucional", descricao: "Abrir e bloquear respostas, criar perguntas próprias e ler o resultado consolidado sem identificar quem respondeu.", url: "docs/manuais/pedagogico.html#avaliacao" },
+  { professor: true, categoria: "pedagogico", tipo: "passo", titulo: "Certificados", descricao: "Anexar o link do certificado (Drive) ao fim do módulo, por que a Recreação não entra e como a família pede o dela.", url: "docs/manuais/pedagogico.html#certificados" },
+  { categoria: "pedagogico", tipo: "passo", titulo: "Aniversários e mensagem no WhatsApp", descricao: "Como a mensagem já vem pronta e para quem ela vai: o aluno, se tiver WhatsApp, ou o responsável.", url: "docs/manuais/pedagogico.html#aniversarios" },
+  { professor: true, categoria: "pedagogico", tipo: "visual", titulo: "Do professor ao boletim: notas e atividades", descricao: "Como o professor lança atividades e notas nas duas etapas e como o boletim do aluno é montado a partir delas.", url: "docs/manuais/pedagogico.html#notas" },
+  { professor: true, categoria: "pedagogico", tipo: "passo", titulo: "Conteúdos do semestre", descricao: "Cadastrar, corrigir e excluir os conteúdos de cada disciplina; é essa lista que aparece na hora da chamada. A secretaria cuida da lista de qualquer professor.", url: "docs/manuais/conteudos.html#semestre" },
+  { professor: true, categoria: "pedagogico", tipo: "visual", titulo: "Conteúdos por turma: o que já foi dado", descricao: "Relatório aula a aula de cada turma, aulas sem conteúdo informado e, para a secretaria, como corrigir uma aula que já passou.", url: "docs/manuais/conteudos.html#por-turma" },
 
   // ---- Guias por perfil
-  { professor: true, categoria: "perfis", tipo: "visual", titulo: "Guia do professor: chamada, conteúdos e notas", descricao: "Aulas de hoje, Conteúdos do semestre e Notas e atividades — e como isso vira o boletim.", url: "manuais/guia-professor.html" },
-  { categoria: "perfis", tipo: "visual", titulo: "Guia do aluno e do responsável", descricao: "Calendário, boletim, presença, certificados, financeiro e comunicados, como a família vê.", url: "manuais/guia-familia.html" },
+  { professor: true, categoria: "perfis", tipo: "visual", titulo: "Guia do professor: chamada, conteúdos e notas", descricao: "Aulas de hoje, Conteúdos do semestre e Notas e atividades — e como isso vira o boletim.", url: "docs/manuais/guia-professor.html" },
+  { categoria: "perfis", tipo: "visual", titulo: "Guia do aluno e do responsável", descricao: "Calendário, boletim, presença, certificados, financeiro e comunicados, como a família vê.", url: "docs/manuais/guia-familia.html" },
 
   // ---- Funções automáticas
-  { categoria: "automatico", tipo: "automatico", titulo: "IDALUNO sequencial", descricao: "Cada novo aluno recebe o próximo número (0001, 0002…) sozinho, para todas as unidades — e o botão Gerar IDALUNO numera os alunos antigos.", url: "manuais/automatico.html#idaluno" },
-  { professor: true, categoria: "automatico", tipo: "automatico", titulo: "Fotos padrão por perfil", descricao: "Menino/menina, professor/professora e a foto da secretaria de cada unidade; quando aparecem as iniciais no lugar.", url: "manuais/automatico.html#fotos" },
-  { categoria: "automatico", tipo: "automatico", titulo: "Situação financeira calculada", descricao: "Em dia, atrasada há X dias e próxima cobrança são calculadas sozinhas a partir das mensalidades lançadas — nunca digitadas.", url: "manuais/automatico.html#situacao-financeira" },
-  { professor: true, categoria: "automatico", tipo: "automatico", titulo: "Cores e alertas da presença", descricao: "Verde, amarelo e vermelho no calendário, a regra do \"pior status do dia\" e o alerta de observação do professor.", url: "manuais/automatico.html#cores" },
-  { professor: true, categoria: "automatico", tipo: "automatico", titulo: "Boletim montado sozinho", descricao: "As notas do aluno vêm das atividades lançadas pelo professor; ninguém precisa digitar de novo.", url: "manuais/automatico.html#boletim-auto" },
-  { categoria: "automatico", tipo: "automatico", titulo: "Senha nova encerra sessões antigas", descricao: "Ao trocar a senha de alguém, quem estava logado com a antiga é desconectado em até 1 hora.", url: "manuais/automatico.html#senha-sessoes" },
-  { categoria: "automatico", tipo: "automatico", titulo: "Nome e disciplinas sempre iguais", descricao: "Ao editar um professor, o app atualiza o cadastro, a lista da Gestão e o vínculo com cada unidade de uma vez.", url: "manuais/automatico.html#nome-disciplinas" },
-  { professor: true, categoria: "automatico", tipo: "automatico", titulo: "Saudação e status do dia", descricao: "Bom dia/tarde/noite e o selo \"Em andamento\" (aluno), \"Presente agora\" (família) ou \"Agenda do dia\", conforme o horário do relógio.", url: "manuais/automatico.html#saudacao" },
+  { categoria: "automatico", tipo: "automatico", titulo: "IDALUNO sequencial", descricao: "Cada novo aluno recebe o próximo número (0001, 0002…) sozinho, para todas as unidades — e o botão Gerar IDALUNO numera os alunos antigos.", url: "docs/manuais/automatico.html#idaluno" },
+  { professor: true, categoria: "automatico", tipo: "automatico", titulo: "Fotos padrão por perfil", descricao: "Menino/menina, professor/professora e a foto da secretaria de cada unidade; quando aparecem as iniciais no lugar.", url: "docs/manuais/automatico.html#fotos" },
+  { categoria: "automatico", tipo: "automatico", titulo: "Situação financeira calculada", descricao: "Em dia, atrasada há X dias e próxima cobrança são calculadas sozinhas a partir das mensalidades lançadas — nunca digitadas.", url: "docs/manuais/automatico.html#situacao-financeira" },
+  { professor: true, categoria: "automatico", tipo: "automatico", titulo: "Cores e alertas da presença", descricao: "Verde, amarelo e vermelho no calendário, a regra do \"pior status do dia\" e o alerta de observação do professor.", url: "docs/manuais/automatico.html#cores" },
+  { professor: true, categoria: "automatico", tipo: "automatico", titulo: "Boletim montado sozinho", descricao: "As notas do aluno vêm das atividades lançadas pelo professor; ninguém precisa digitar de novo.", url: "docs/manuais/automatico.html#boletim-auto" },
+  { categoria: "automatico", tipo: "automatico", titulo: "Senha nova encerra sessões antigas", descricao: "Ao trocar a senha de alguém, quem estava logado com a antiga é desconectado em até 1 hora.", url: "docs/manuais/automatico.html#senha-sessoes" },
+  { categoria: "automatico", tipo: "automatico", titulo: "Nome e disciplinas sempre iguais", descricao: "Ao editar um professor, o app atualiza o cadastro, a lista da Gestão e o vínculo com cada unidade de uma vez.", url: "docs/manuais/automatico.html#nome-disciplinas" },
+  { professor: true, categoria: "automatico", tipo: "automatico", titulo: "Saudação e status do dia", descricao: "Bom dia/tarde/noite e o selo \"Em andamento\" (aluno), \"Presente agora\" (família) ou \"Agenda do dia\", conforme o horário do relógio.", url: "docs/manuais/automatico.html#saudacao" },
 
   // ---- Quando algo dá errado
-  { categoria: "ajuda", tipo: "referencia", titulo: "A pessoa não consegue entrar", descricao: "Checklist: tem login? o e-mail está certo? a senha foi trocada? o cadastro foi excluído? Quando criar um novo acesso.", url: "manuais/ajuda.html#entrar" },
-  { professor: true, categoria: "ajuda", tipo: "referencia", titulo: "\"Não foi possível salvar\" (permission-denied)", descricao: "O que essa mensagem significa, o que conferir (unidade, tipo de acesso) e quando acionar o suporte.", url: "manuais/ajuda.html#permissao" },
-  { categoria: "ajuda", tipo: "referencia", titulo: "O PDF não foi lido", descricao: "Por que PDFs escaneados (imagem) não funcionam, como exportar de novo com texto selecionável e como preencher à mão.", url: "manuais/ajuda.html#pdf" },
-  { categoria: "ajuda", tipo: "referencia", titulo: "A foto não aparece", descricao: "Sexo não informado no cadastro, arquivo de imagem faltando ou com nome diferente, e como corrigir.", url: "manuais/ajuda.html#foto" },
-  { professor: true, categoria: "ajuda", tipo: "referencia", titulo: "Como falar com o suporte", descricao: "Quando chamar, o que enviar junto (print, nome da pessoa, o que estava fazendo) e os canais de contato.", url: "manuais/ajuda.html#suporte" },
+  { categoria: "ajuda", tipo: "referencia", titulo: "A pessoa não consegue entrar", descricao: "Checklist: tem login? o e-mail está certo? a senha foi trocada? o cadastro foi excluído? Quando criar um novo acesso.", url: "docs/manuais/ajuda.html#entrar" },
+  { professor: true, categoria: "ajuda", tipo: "referencia", titulo: "\"Não foi possível salvar\" (permission-denied)", descricao: "O que essa mensagem significa, o que conferir (unidade, tipo de acesso) e quando acionar o suporte.", url: "docs/manuais/ajuda.html#permissao" },
+  { categoria: "ajuda", tipo: "referencia", titulo: "Códigos de erro entre parênteses (unavailable, unauthenticated…)", descricao: "O que cada código das mensagens de erro significa — permission-denied, sem conexão, sessão expirada, não encontrado — e o que fazer em cada caso.", url: "docs/manuais/ajuda.html#codigos" },
+  { categoria: "ajuda", tipo: "referencia", titulo: "O PDF não foi lido", descricao: "Por que PDFs escaneados (imagem) não funcionam, como exportar de novo com texto selecionável e como preencher à mão.", url: "docs/manuais/ajuda.html#pdf" },
+  { categoria: "ajuda", tipo: "referencia", titulo: "A foto não aparece", descricao: "Sexo não informado no cadastro, arquivo de imagem faltando ou com nome diferente, e como corrigir.", url: "docs/manuais/ajuda.html#foto" },
+  { professor: true, categoria: "ajuda", tipo: "referencia", titulo: "Como falar com o suporte", descricao: "Quando chamar, o que enviar junto (print, nome da pessoa, o que estava fazendo) e os canais de contato.", url: "docs/manuais/ajuda.html#suporte" },
 ];
 
 /* Cursos oferecidos por unidade. Usado no cadastro de aluno (escolhe o
@@ -1584,6 +1592,22 @@ const state = {
   profTurmasModalErro: "",
   profTurmasModalMensagem: "",
   profTurmaExcluindoId: null,
+  profTurmaExcluirConfirmId: null,   // 1º toque na lixeira do modal de turmas do professor (secretaria)
+  professorTurmaConfirmId: null,     // professor: confirmando "Desativar turma"
+  professorTurmaTrocandoId: null,    // professor: desativando/reativando agora
+  professorTurmaErro: "",
+  instTurmaExcluirConfirmId: null,   // secretaria: confirmando "Excluir turma" no detalhe
+  instTurmaExcluindoId: null,
+  instTurmasArquivadas: [],          // turmas arquivadas da unidade (ficam fora de todas as outras listas)
+  instLimpezaEscolaId: null,         // unidade em que a limpeza de 30 dias já rodou nesta sessão
+  instLimpezaAviso: "",
+  arqAberto: false,                  // tela "Turmas arquivadas"
+  arqLiberado: false,                // senha confirmada nesta abertura
+  arqValidando: false,
+  arqErro: "",
+  arqVerId: null,
+  arqConfirmaExcluirId: null,
+  arqTrabalhandoId: null,
   novaTurmaNome: "",
   novaTurmaDisciplina: "",
   novaTurmaHorario: "",
@@ -2426,9 +2450,11 @@ async function carregarDadosDoPerfil(){
       : (perfil.disciplina ? [perfil.disciplina] : []);
     const q = query(collection(db, "turmas"), where("professorId", "==", state.authUser.uid));
     const snaps = await getDocs(q);
-    state.data.professorTurmas = snaps.docs
-      .map(d => ({ id: d.id, ...d.data(), alunos: d.data().alunos || [] }))
-      .filter(t => t.ativa !== false && !t.desativada);   // desativadas e VIP canceladas não entram nas aulas futuras do professor
+    const turmasDoProf = snaps.docs.map(d => ({ id: d.id, ...d.data(), alunos: d.data().alunos || [] })).filter(t => !t.arquivada);
+    // desativadas e VIP canceladas não entram nas aulas futuras do professor
+    state.data.professorTurmas = turmasDoProf.filter(t => t.ativa !== false && !t.desativada);
+    // desativadas (não VIP): aparecem só em Turmas > "Turmas desativadas", onde dá para reativar
+    state.data.professorTurmasInativas = turmasDoProf.filter(t => t.ativa === false && !t.desativada);
     state.professorTab = "inicio";   // a primeira tela é o Início (chamadas de hoje, próxima aula, atalhos)
     state.professorTurmaId = null;
     state.screen = "professor";
@@ -4962,60 +4988,123 @@ function renderProfessor(){
     headerSub: `PROFESSOR${state.data.professorDisciplinas.length ? " · " + state.data.professorDisciplinas.join(" · ").toUpperCase() : ""}`,
     headerTitle: greeting(state.data.professorNome),
     headerFoto: headerFotoHtml(fotoDoProfessor({ sexo: state.perfil?.sexo }), state.data.professorNome),
-    bodyHtml: body,
+    bodyHtml: (state.professorTab !== "perfil" && professorFichaPendente() ? professorFichaAvisoHtml() : "") + body,
     navAction: "set-professor-tab",
-  }) + horarios.modais();
+  }) + professorTurmaModal() + horarios.modais();
 }
 
 
 /* ---------------- PROFESSOR > TURMAS ---------------- */
 function professorTurmasView(){
   const turmas = state.data.professorTurmas || [];
-  if(turmas.length === 0){
+  const inativas = state.data.professorTurmasInativas || [];
+  if(turmas.length === 0 && inativas.length === 0){
     return `
       <h2 class="section-title">Minhas turmas</h2>
       <p class="section-eyebrow">Suas turmas e os alunos de cada uma.</p>
-      <div class="teacher-empty-state"><strong>Nenhuma turma vinculada a você ainda.</strong><span>Fale com a secretaria para vincular suas turmas.</span></div>`;
+      <div class="teacher-empty-state"><strong>Nenhuma turma vinculada a você ainda.</strong><span>Crie uma em Horários ou fale com a secretaria.</span></div>`;
   }
-  const cards = turmas.map(t => {
-    const aberta = state.professorTurmaDetalheId === t.id;
-    const alunos = [...(t.alunos || [])].sort((a, b) => String(a).localeCompare(String(b), "pt-BR"));
-    const qtd = alunos.length;
-    const detalhe = aberta ? `
-      <div class="professor-turma-detalhe">
-        <div class="card flush">${alunos.map(nome => `
-          <div class="row"><span style="font-size:14.5px;color:var(--ink);font-weight:500;">${escapeHtml(nome)}</span></div>`).join("")
-          || `<div style="padding:16px;font-size:14px;color:var(--slate);">Nenhum aluno vinculado a esta turma ainda.</div>`}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button type="button" class="teacher-primary-btn" style="margin-top:0;" data-action="professor-abrir-turma-em" data-tab="aulas" data-id="${escapeHtml(t.id)}">Fazer chamada</button>
-          <button type="button" class="attendance-btn" data-action="professor-abrir-turma-em" data-tab="avaliacoes" data-id="${escapeHtml(t.id)}">Lançar notas</button>
-        </div>
-      </div>` : "";
+  const card = (t, ativa) => {
+    const qtd = (t.alunos || []).length;
     return `
-      <div class="professor-turma-wrap">
-        <button type="button" class="turma-card ${aberta ? "active" : ""}" data-action="professor-toggle-turma" data-id="${escapeHtml(t.id)}" aria-expanded="${aberta}">
-          <div class="turma-card-head">
-            <div>
-              <div class="turma-card-nome">${escapeHtml(t.nome)}</div>
-              ${t.disciplina ? `<div class="turma-card-disciplina">${escapeHtml(t.disciplina)}</div>` : ""}
-            </div>
-            <span class="turma-card-chevron" style="${aberta ? "transform:rotate(90deg);" : ""}">${ICONS.chevronRight}</span>
+      <button type="button" class="turma-card" style="${ativa ? "" : "opacity:.62;"}" data-action="professor-abrir-turma-modal" data-id="${escapeHtml(t.id)}">
+        <div class="turma-card-head">
+          <div>
+            <div class="turma-card-nome">${escapeHtml(t.nome)}</div>
+            ${t.disciplina ? `<div class="turma-card-disciplina">${escapeHtml(t.disciplina)}</div>` : ""}
           </div>
-          <div class="turma-card-meta">
-            ${horarioTagsHtml(t.horario)}
-            ${t.sala ? `<span class="turma-card-tag">Sala ${escapeHtml(t.sala)}</span>` : ""}
-            ${t.escola ? `<span class="turma-card-tag">${ICONS.pinSmall} ${escapeHtml(t.escola)}</span>` : ""}
-            <span class="turma-card-tag">${ICONS.users} ${qtd} aluno${qtd === 1 ? "" : "s"}</span>
-          </div>
-        </button>
-        ${detalhe}
-      </div>`;
-  }).join("");
-
+          <span class="turma-card-chevron">${ICONS.chevronRight}</span>
+        </div>
+        <div class="turma-card-meta">
+          ${horarioTagsHtml(t.horario)}
+          ${t.sala ? `<span class="turma-card-tag">Sala ${escapeHtml(t.sala)}</span>` : ""}
+          ${t.escola ? `<span class="turma-card-tag">${ICONS.pinSmall} ${escapeHtml(t.escola)}</span>` : ""}
+          <span class="turma-card-tag">${ICONS.users} ${qtd} aluno${qtd === 1 ? "" : "s"}</span>
+          ${ativa ? "" : `<span class="turma-card-tag">Inativa</span>`}
+        </div>
+      </button>`;
+  };
+  const ativasHtml = turmas.length
+    ? `<div class="grid-cards turma-cards-grid">${turmas.map(t => card(t, true)).join("")}</div>`
+    : `<div class="teacher-empty-state"><strong>Nenhuma turma ativa.</strong><span>Abra uma turma desativada para reativar ou crie uma nova em Horários.</span></div>`;
+  const inativasHtml = inativas.length ? `
+    <h3 class="teacher-label" style="margin:22px 0 8px;">Turmas desativadas</h3>
+    <div class="grid-cards turma-cards-grid">${inativas.map(t => card(t, false)).join("")}</div>` : "";
   return `
     <h2 class="section-title">Minhas turmas</h2>
-    <p class="section-eyebrow">Toque numa turma para ver os alunos, fazer a chamada ou lançar notas.</p>
-    <div class="grid-cards turma-cards-grid">${cards}</div>`;
+    <p class="section-eyebrow">Toque numa turma para ver os alunos, fazer a chamada, lançar notas ou ativar/desativar.</p>
+    ${state.professorTurmaErro && !state.professorTurmaDetalheId ? `<p class="teacher-error">${escapeHtml(state.professorTurmaErro)}</p>` : ""}
+    ${ativasHtml}
+    ${inativasHtml}`;
+}
+
+/* Pop-up da turma (professor): alunos, Fazer chamada, Lançar notas e a chavinha
+   Ativa/Inativa (a mesma da secretaria). */
+function professorTurmaModal(){
+  const id = state.professorTurmaDetalheId;
+  if(!id || state.screen !== "professor") return "";
+  const ativas = state.data.professorTurmas || [];
+  const inativas = state.data.professorTurmasInativas || [];
+  const turma = [...ativas, ...inativas].find(t => t.id === id);
+  if(!turma) return "";
+  const ativa = ativas.some(t => t.id === id);
+  const eu = state.authUser?.uid;
+  const trocando = state.professorTurmaTrocandoId === id;
+  const podeReativar = ativa || turma.atividadeAtualizadaPorId === eu;
+  const alunos = [...(turma.alunos || [])].sort((a, b) => String(a).localeCompare(String(b), "pt-BR"));
+  const listaAlunos = alunos.length
+    ? `<div class="card flush">${alunos.map(nome => `<div class="row"><span style="font-size:14.5px;color:var(--ink);font-weight:500;">${escapeHtml(nome)}</span></div>`).join("")}</div>`
+    : `<div class="teacher-empty-state"><strong>Nenhum aluno vinculado ainda.</strong><span>A secretaria vincula os alunos à turma.</span></div>`;
+  const cor = ativa ? "#3E7A57" : "#8B929B";
+  const chavinha = `
+    <button type="button" class="attendance-btn" style="display:flex;align-items:center;gap:8px;padding:6px 9px;" data-action="professor-alternar-turma-ativa" data-id="${escapeHtml(id)}" data-ativar="${ativa ? "0" : "1"}" aria-label="${ativa ? "Desativar" : "Reativar"} turma ${escapeHtml(turma.nome)}" aria-pressed="${ativa}" ${trocando || !podeReativar ? "disabled" : ""}>
+      <span aria-hidden="true" style="display:inline-flex;align-items:center;width:40px;height:24px;padding:3px;border-radius:99px;background:${cor};transition:background .15s;"><span style="display:block;width:18px;height:18px;border-radius:50%;background:#fff;transform:translateX(${ativa ? "16px" : "0"});transition:transform .15s;"></span></span>
+      <span>${ativa ? "Ativa" : "Inativa"}</span>
+    </button>`;
+  const acoes = ativa
+    ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="teacher-primary-btn" style="margin-top:0;" data-action="professor-abrir-turma-em" data-tab="aulas" data-id="${escapeHtml(id)}">Fazer chamada</button>
+        <button type="button" class="attendance-btn" data-action="professor-abrir-turma-em" data-tab="avaliacoes" data-id="${escapeHtml(id)}">Lançar notas</button>
+      </div>`
+    : `<p class="section-eyebrow" style="margin:0;">${podeReativar ? "Turma desativada. Ative a chavinha para voltar a fazer chamada e lançar notas." : "Turma desativada pela secretaria. Só ela pode reativar."}</p>`;
+  return `
+  <div class="aluno-modal-backdrop" data-action="professor-fechar-turma-modal">
+    <div class="aluno-modal" role="dialog" aria-modal="true" aria-label="Detalhes da turma" data-action="noop">
+      <div class="aluno-modal-head">
+        <div>
+          <h2>${escapeHtml(turma.nome)}</h2>
+          <p class="section-eyebrow" style="margin:2px 0 0;">${escapeHtml(turma.disciplina || "")}${turma.disciplina && turma.horario ? " · " : ""}${escapeHtml(turma.horario || "")}${turma.sala ? ` · Sala ${escapeHtml(turma.sala)}` : ""}</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${chavinha}
+          <button type="button" class="secretaria-modal-close" style="color:var(--slate);" data-action="professor-fechar-turma-modal" aria-label="Fechar">${ICONS.close}</button>
+        </div>
+      </div>
+      ${state.professorTurmaErro ? `<p class="teacher-error">${escapeHtml(state.professorTurmaErro)}</p>` : ""}
+      <div class="aluno-modal-section">
+        <h3 class="teacher-label">${alunos.length} aluno${alunos.length === 1 ? "" : "s"}</h3>
+        ${listaAlunos}
+      </div>
+      <div class="aluno-modal-section">${acoes}</div>
+    </div>
+  </div>`;
+}
+
+/* Aviso no topo do painel do professor enquanto a ficha pessoal não foi preenchida. */
+function professorFichaPendente(){
+  const f = state.perfil?.ficha || {};
+  return !FICHA_CAMPOS.some(k => typeof f[k] === "string" && f[k].trim());
+}
+
+function professorFichaAvisoHtml(){
+  return `
+    <div class="profile-name-banner">
+      <div class="profile-name-banner-text">
+        <strong>Preencha sua ficha</strong>
+        <p>Sua ficha pessoal ainda está vazia. Ela leva contato de emergência, alergias e tipo sanguíneo, e só a secretaria da sua unidade consegue consultar.</p>
+      </div>
+      <button type="button" class="teacher-primary-btn" style="margin-top:0;" data-action="professor-abrir-ficha">Preencher ficha</button>
+    </div>`;
 }
 
 /* ---------------- FICHA PESSOAL (professor e equipe) ----------------
@@ -6010,7 +6099,7 @@ function renderInstituicao(){
     navAction: "set-inst-tab",
     schoolBadge: `${ICONS.pinSmall} ${escapeHtml(school.nome)} — ${escapeHtml(school.uf)}`,
     schoolBadgeClickable: temMaisDeUmaEscola,
-  }) + alunoDetalheModal() + turmaDetalheModal() + horarios.modais() + professorTurmasModal() + editarProfessorModal() + fichaUsuarioModal() + aniversarioMsgModal() + importarTurmasModal() + responsavelVinculoModal() + acessoUsuarioModal() + contratoModal(state.contrato, {
+  }) + alunoDetalheModal() + turmaDetalheModal() + turmasArquivadasModal() + horarios.modais() + professorTurmasModal() + editarProfessorModal() + fichaUsuarioModal() + aniversarioMsgModal() + importarTurmasModal() + responsavelVinculoModal() + acessoUsuarioModal() + contratoModal(state.contrato, {
     cursos: cursosEModalidadesDaEscola(school?.nome || ""),
     alunos: state.instAlunos || [],
     turmas: state.instTurmas || [],
@@ -7657,7 +7746,7 @@ function professorTurmasModal(){
           <span style="font-weight:600;color:var(--ink);font-size:13.5px;display:block;">${escapeHtml(t.nome)}</span>
           <span style="color:var(--slate);font-size:12px;">${escapeHtml(t.disciplina || "")}${t.horario ? ` · ${escapeHtml(t.horario)}` : ""}${t.sala ? ` · ${escapeHtml(t.sala)}` : ""} · ${(t.alunos || []).length} aluno(s)</span>
         </span>
-        <button type="button" class="attendance-btn" data-action="excluir-turma-professor" data-id="${escapeHtml(t.id)}" aria-label="Excluir turma" ${state.profTurmaExcluindoId === t.id ? "disabled" : ""}>${state.profTurmaExcluindoId === t.id ? "…" : ICONS.trash}</button>
+        <button type="button" class="attendance-btn" data-action="excluir-turma-professor" data-id="${escapeHtml(t.id)}" aria-label="Excluir turma" ${state.profTurmaExcluindoId === t.id ? "disabled" : ""}>${state.profTurmaExcluindoId === t.id ? "…" : state.profTurmaExcluirConfirmId === t.id ? "Confirmar" : ICONS.trash}</button>
       </div>`).join("")}</div>`;
   }
 
@@ -8289,7 +8378,7 @@ async function carregarTurmasDoProfessorGestao(professorId){
       where("escolaId", "==", state.escolaSelecionadaId),
     );
     const snaps = await getDocs(q);
-    state.profTurmasModalTurmas = snaps.docs.map(d => ({ id: d.id, ...d.data(), alunos: d.data().alunos || [] }));
+    state.profTurmasModalTurmas = snaps.docs.map(d => ({ id: d.id, ...d.data(), alunos: d.data().alunos || [] })).filter(t => !t.arquivada);
   } catch(err){
     state.profTurmasModalTurmas = [];
     // Loga o código de verdade (F12 no navegador) — "permission-denied" aqui
@@ -8345,7 +8434,9 @@ async function carregarTurmasDaInstituicao(escolaId){
   try {
     const q = query(collection(db, "turmas"), where("escolaId", "==", escolaId));
     const snaps = await getDocs(q);
-    state.instTurmas = snaps.docs.map(d => ({ id: d.id, ...d.data(), alunos: d.data().alunos || [] }));
+    const todasAsTurmas = snaps.docs.map(d => ({ id: d.id, ...d.data(), alunos: d.data().alunos || [] }));
+    state.instTurmas = todasAsTurmas.filter(t => !t.arquivada);
+    state.instTurmasArquivadas = todasAsTurmas.filter(t => t.arquivada);
     state.instTurmasEscolaId = escolaId;
   } catch(err){
     state.instTurmas = [];
@@ -8354,6 +8445,7 @@ async function carregarTurmasDaInstituicao(escolaId){
   } finally {
     state.instTurmasCarregando = false;
     render();
+    limparTurmasInativas(escolaId);   // sem Cloud Functions: a limpeza roda aqui, quando a secretaria abre as turmas
   }
 }
 
@@ -11572,11 +11664,177 @@ function turmasView(school){
         <button type="button" class="attendance-btn hor-btn-repo" style="white-space:nowrap;" data-action="hor-nova-reposicao" title="Aula extra de uma turma — para todos ou um aluno">${ICONS.repor} Reposição</button>
         <button type="button" class="attendance-btn hor-btn-exp" style="white-space:nowrap;" data-action="hor-nova-experimental" title="Aula para quem ainda não é aluno">${ICONS.experimental} Aula experimental</button>
         <button type="button" class="teacher-primary-btn" style="white-space:nowrap;background:#fff;color:var(--ink);border:1px solid rgba(18,32,50,.16);margin-top:0;" data-action="abrir-importar-turmas">${ICONS.upload} Importar turmas (PDF)</button>
+        <button type="button" class="attendance-btn" style="white-space:nowrap;" data-action="abrir-arquivadas">Arquivadas${(state.instTurmasArquivadas || []).length ? ` (${state.instTurmasArquivadas.length})` : ""}</button>
         <button type="button" class="teacher-primary-btn" style="white-space:nowrap;margin-top:0;" data-action="abrir-criar-turma">Criar turma</button>
       </span>
     </div>
     ${state.instTurmaStatusErro ? `<p class="teacher-error">${escapeHtml(state.instTurmaStatusErro)}</p>` : ""}
+    ${state.instLimpezaAviso ? `<p class="section-eyebrow">${escapeHtml(state.instLimpezaAviso)}</p>` : ""}
     <div class="grid-cards turma-cards-grid">${cards}</div>`;
+}
+
+/* ------------------------------------------------------------------
+   LIMPEZA DE TURMAS (a cada 30 dias) e TELA "ARQUIVADAS"
+
+   Como o projeto está no plano básico do Firebase (sem Cloud Functions),
+   a limpeza roda no navegador da secretaria quando ela abre as turmas
+   (uma vez por sessão e por unidade). Regras:
+     · turma INATIVA há 30 dias ou SEM ALUNOS há 30 dias é removida da lista;
+     · se ela tem histórico (chamadas, notas, boletins ou certificados), é
+       ARQUIVADA (arquivada: true) — nada se perde e dá para desarquivar;
+     · se não tem histórico nenhum, é EXCLUÍDA.
+   Campos de apoio em turmas/{id}: inativadaEm, semAlunosDesde (carimbados
+   na primeira vez que a limpeza vê a turma assim), arquivada, arquivadaEm,
+   arquivadaMotivo, arquivadaPorId.
+   ------------------------------------------------------------------ */
+const DIAS_LIMPEZA_TURMA = 30;
+
+async function temHistoricoTurma(escolaId, turmaId){
+  try {
+    for(const colecao of ["registrosAula", "notasAluno", "boletinsIngles", "certificadosAluno"]){
+      const snap = await getDocs(query(collection(db, colecao), where("escolaId", "==", escolaId), where("turmaId", "==", turmaId), limit(1)));
+      if(!snap.empty) return true;
+    }
+    return false;
+  } catch(err){
+    console.warn("Não deu para conferir o histórico da turma; arquivando por segurança.", err?.code);
+    return true;   // na dúvida, arquiva em vez de excluir
+  }
+}
+
+async function apagarExcecoesDaTurma(escolaId, turmaId){
+  try {
+    const snap = await getDocs(query(collection(db, "horariosExcecoes"), where("escolaId", "==", escolaId), where("turmaId", "==", turmaId)));
+    await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+  } catch(err){
+    console.warn("Não deu para limpar as remarcações da turma excluída.", err?.code);
+  }
+}
+
+async function limparTurmasInativas(escolaId){
+  if(!escolaId || state.instLimpezaEscolaId === escolaId) return;
+  const uid = state.authUser?.uid;
+  if(!uid || state.perfil?.role !== "instituicao") return;
+  state.instLimpezaEscolaId = escolaId;
+  const agora = Date.now();
+  const iso = new Date(agora).toISOString();
+  const limite = DIAS_LIMPEZA_TURMA * 86400000;
+  let arquivadas = 0, excluidas = 0;
+  for(const t of [...(state.instTurmas || [])]){
+    try {
+      const inativa = t.ativa === false || !!t.desativada;
+      const vazia = (t.alunos || []).length === 0;
+      const patch = {};
+      if(inativa && !t.inativadaEm && !t.desativadaEm) patch.inativadaEm = iso;
+      if(!inativa && t.inativadaEm) patch.inativadaEm = "";
+      if(vazia && !t.semAlunosDesde) patch.semAlunosDesde = iso;
+      if(!vazia && t.semAlunosDesde) patch.semAlunosDesde = "";
+      const baseInativa = inativa ? Date.parse(patch.inativadaEm || t.inativadaEm || t.desativadaEm || "") : NaN;
+      const baseVazia = vazia ? Date.parse(patch.semAlunosDesde || t.semAlunosDesde || "") : NaN;
+      let motivo = "";
+      if(!isNaN(baseInativa) && agora - baseInativa >= limite) motivo = "inativa-30-dias";
+      else if(!isNaN(baseVazia) && agora - baseVazia >= limite) motivo = "sem-alunos-30-dias";
+      if(!motivo){
+        if(Object.keys(patch).length){
+          await updateDoc(doc(db, "turmas", t.id), patch);
+          Object.assign(t, patch);
+        }
+        continue;
+      }
+      if(await temHistoricoTurma(escolaId, t.id)){
+        const arq = { ...patch, ativa: false, arquivada: true, arquivadaEm: iso, arquivadaMotivo: motivo, arquivadaPorId: uid };
+        await updateDoc(doc(db, "turmas", t.id), arq);
+        state.instTurmas = (state.instTurmas || []).filter(x => x.id !== t.id);
+        state.instTurmasArquivadas = [...(state.instTurmasArquivadas || []), { ...t, ...arq }];
+        arquivadas++;
+      } else {
+        await deleteDoc(doc(db, "turmas", t.id));
+        await apagarExcecoesDaTurma(escolaId, t.id);
+        state.instTurmas = (state.instTurmas || []).filter(x => x.id !== t.id);
+        excluidas++;
+      }
+    } catch(err){
+      console.error("Limpeza de turma falhou:", t.id, err?.code, err);
+    }
+  }
+  const partes = [];
+  if(arquivadas) partes.push(`${arquivadas} turma${arquivadas === 1 ? " arquivada" : "s arquivadas"}`);
+  if(excluidas) partes.push(`${excluidas} turma${excluidas === 1 ? " excluída" : "s excluídas"}`);
+  state.instLimpezaAviso = partes.length ? `Limpeza automática (30 dias): ${partes.join(" e ")}.` : "";
+  render();
+}
+
+const ARQ_MOTIVOS = {
+  "inativa-30-dias": "Inativa há mais de 30 dias",
+  "sem-alunos-30-dias": "Sem alunos há mais de 30 dias",
+};
+
+/* Tela "Turmas arquivadas" (secretaria). Para abrir, confirma a senha do
+   usuário logado; depois dá para ver os dados, desarquivar ou excluir de vez. */
+function turmasArquivadasModal(){
+  if(!state.arqAberto) return "";
+  const fechar = `<button type="button" class="secretaria-modal-close" style="color:var(--slate);" data-action="fechar-arquivadas" aria-label="Fechar">${ICONS.close}</button>`;
+  if(!state.arqLiberado){
+    return `
+    <div class="aluno-modal-backdrop" data-action="fechar-arquivadas">
+      <div class="aluno-modal" role="dialog" aria-modal="true" aria-label="Turmas arquivadas" data-action="noop">
+        <div class="aluno-modal-head">
+          <div><h2>Turmas arquivadas</h2><p class="section-eyebrow" style="margin:2px 0 0;">Confirme que é você para abrir.</p></div>
+          ${fechar}
+        </div>
+        <div class="aluno-modal-section">
+          <p class="section-eyebrow" style="margin:0 0 8px;">Conta: <strong>${escapeHtml(auth.currentUser?.email || "")}</strong></p>
+          <label class="teacher-label" for="arq-senha">Senha</label>
+          <input id="arq-senha" type="password" class="teacher-text-input" autocomplete="current-password" placeholder="Digite a sua senha" />
+          ${state.arqErro ? `<p class="teacher-error">${escapeHtml(state.arqErro)}</p>` : ""}
+          <button type="button" class="teacher-primary-btn" style="margin-top:10px;" data-action="arq-liberar" ${state.arqValidando ? "disabled" : ""}>${state.arqValidando ? "Confirmando…" : "Abrir arquivadas"}</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  const lista = [...(state.instTurmasArquivadas || [])].sort((a, b) => String(b.arquivadaEm || "").localeCompare(String(a.arquivadaEm || "")));
+  const dt = v => v ? formatarDataBr(String(v).slice(0, 10)) : "—";
+  const linhas = lista.map(t => {
+    const ver = state.arqVerId === t.id;
+    const trab = state.arqTrabalhandoId === t.id;
+    const confirma = state.arqConfirmaExcluirId === t.id;
+    const prof = (state.gestaoProfessores || []).find(p => p.id === t.professorId)?.nome || "—";
+    const alunos = [...(t.alunos || [])].sort((a, b) => String(a).localeCompare(String(b), "pt-BR"));
+    const detalhe = ver ? `
+      <div style="padding:4px 0 12px;font-size:13.5px;color:var(--slate);">
+        <div>Professor(a): <strong style="color:var(--ink);">${escapeHtml(prof)}</strong></div>
+        <div>${escapeHtml(t.horario || "Sem horário")}${t.sala ? ` · Sala ${escapeHtml(t.sala)}` : ""}</div>
+        <div>Inativa desde: ${dt(t.inativadaEm || t.desativadaEm)} · Arquivada em: ${dt(t.arquivadaEm)}</div>
+        <div style="margin-top:6px;">${alunos.length ? `Alunos (${alunos.length}): ${alunos.map(escapeHtml).join(", ")}` : "Sem alunos vinculados."}</div>
+      </div>` : "";
+    const acoes = confirma
+      ? `<p class="section-eyebrow" style="margin:0 0 8px;">Excluir de vez apaga a turma e as remarcações dela, sem volta. As presenças e notas de cada aluno continuam no histórico dele.</p>
+         <button type="button" class="attendance-btn hor-perigo" data-action="arq-excluir" data-id="${escapeHtml(t.id)}" ${trab ? "disabled" : ""}>${trab ? "Excluindo…" : "Confirmar exclusão"}</button>
+         <button type="button" class="attendance-btn" data-action="arq-cancelar-excluir" ${trab ? "disabled" : ""}>Cancelar</button>`
+      : `<button type="button" class="attendance-btn" data-action="arq-ver" data-id="${escapeHtml(t.id)}">${ver ? "Ocultar dados" : "Ver dados"}</button>
+         <button type="button" class="attendance-btn" data-action="arq-desarquivar" data-id="${escapeHtml(t.id)}" ${trab ? "disabled" : ""}>${trab ? "…" : "Desarquivar"}</button>
+         <button type="button" class="attendance-btn" data-action="arq-excluir" data-id="${escapeHtml(t.id)}" ${trab ? "disabled" : ""}>${ICONS.trash} Excluir de vez</button>`;
+    return `
+      <div class="row" style="display:block;">
+        <div style="font-size:14.5px;color:var(--ink);font-weight:600;">${escapeHtml(t.nome)}</div>
+        <div style="font-size:12px;color:var(--slate);margin:2px 0 8px;">${escapeHtml(t.disciplina || "")}${t.disciplina ? " · " : ""}${escapeHtml(ARQ_MOTIVOS[t.arquivadaMotivo] || "Arquivada")} · ${dt(t.arquivadaEm)}</div>
+        ${detalhe}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">${acoes}</div>
+      </div>`;
+  }).join("");
+  return `
+  <div class="aluno-modal-backdrop" data-action="fechar-arquivadas">
+    <div class="aluno-modal" role="dialog" aria-modal="true" aria-label="Turmas arquivadas" data-action="noop">
+      <div class="aluno-modal-head">
+        <div><h2>Turmas arquivadas</h2><p class="section-eyebrow" style="margin:2px 0 0;">Turmas com histórico que ficaram 30 dias inativas ou sem alunos.</p></div>
+        ${fechar}
+      </div>
+      <div class="aluno-modal-section">
+        ${state.arqErro ? `<p class="teacher-error">${escapeHtml(state.arqErro)}</p>` : ""}
+        ${linhas ? `<div class="card flush">${linhas}</div>` : `<div class="teacher-empty-state"><strong>Nenhuma turma arquivada.</strong><span>Quando uma turma com histórico ficar 30 dias inativa ou sem alunos, ela aparece aqui.</span></div>`}
+      </div>
+    </div>
+  </div>`;
 }
 
 /* Modal de detalhe de uma turma (aberto ao tocar no card na aba
@@ -11624,6 +11882,17 @@ function turmaDetalheModal(){
       <div class="aluno-modal-section">
         <h3 class="teacher-label">${alunos.length} aluno${alunos.length===1?"":"s"}</h3>
         ${listaAlunosHtml}
+      </div>
+      <div class="aluno-modal-section">
+        <h3 class="teacher-label">Excluir turma</h3>
+        ${state.instTurmaStatusErro ? `<p class="teacher-error">${escapeHtml(state.instTurmaStatusErro)}</p>` : ""}
+        ${state.instTurmaExcluirConfirmId === turma.id
+          ? `<p class="section-eyebrow" style="margin:0 0 8px;">Excluir apaga a turma e o vínculo com o professor, sem volta. Se só quer tirar da agenda, use Desativar.</p>
+             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+               <button type="button" class="attendance-btn hor-perigo" data-action="inst-excluir-turma" data-id="${escapeHtml(turma.id)}" ${state.instTurmaExcluindoId === turma.id ? "disabled" : ""}>${state.instTurmaExcluindoId === turma.id ? "Excluindo…" : "Confirmar exclusão"}</button>
+               <button type="button" class="attendance-btn" data-action="inst-cancelar-excluir-turma" ${state.instTurmaExcluindoId === turma.id ? "disabled" : ""}>Cancelar</button>
+             </div>`
+          : `<button type="button" class="attendance-btn" data-action="inst-excluir-turma" data-id="${escapeHtml(turma.id)}">${ICONS.trash} Excluir turma</button>`}
       </div>
       <div class="aluno-modal-section">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h3 class="teacher-label" style="margin:0;">Reposições e aulas experimentais</h3><span style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="attendance-btn hor-btn-repo" data-action="hor-nova-reposicao" data-t="${escapeHtml(turma.id)}">${ICONS.repor} Reposição</button><button type="button" class="attendance-btn hor-btn-exp" data-action="hor-nova-experimental" data-t="${escapeHtml(turma.id)}">${ICONS.experimental} Experimental</button></span></div>
@@ -16388,11 +16657,64 @@ function bindEvents(){
         state.fichaModalDados = null;
         render();
         break;
+      case "professor-abrir-ficha":
+        state.professorTab = "perfil";
+        state.perfilSubTab = "ficha";
+        state.fichaForm = null; state.fichaErro = ""; state.fichaMensagem = "";
+        render();
+        break;
+      case "professor-abrir-turma-modal":
+        state.professorTurmaDetalheId = el.dataset.id;
+        state.professorTurmaErro = "";
+        render();
+        break;
+      case "professor-fechar-turma-modal":
+        state.professorTurmaDetalheId = null;
+        state.professorTurmaErro = "";
+        render();
+        break;
+      case "professor-alternar-turma-ativa": {
+        const id = el.dataset.id;
+        const reativar = el.dataset.ativar === "1";
+        const origem = reativar ? (state.data.professorTurmasInativas || []) : (state.data.professorTurmas || []);
+        const turma = origem.find(x => x.id === id);
+        if(!turma || state.professorTurmaTrocandoId) break;
+        state.professorTurmaTrocandoId = id;
+        state.professorTurmaErro = "";
+        render();
+        try {
+          const agora = new Date().toISOString();
+          const patch = {
+            ativa: reativar,
+            inativadaEm: reativar ? "" : agora,   // base para a limpeza automática de turmas inativas
+            atividadeAtualizadaEm: agora,
+            atividadeAtualizadaPorId: state.authUser.uid,
+          };
+          await updateDoc(doc(db, "turmas", id), patch);
+          const atualizada = { ...turma, ...patch };
+          if(reativar){
+            state.data.professorTurmasInativas = (state.data.professorTurmasInativas || []).filter(x => x.id !== id);
+            state.data.professorTurmas = [...(state.data.professorTurmas || []), atualizada];
+          } else {
+            state.data.professorTurmas = (state.data.professorTurmas || []).filter(x => x.id !== id);
+            state.data.professorTurmasInativas = [...(state.data.professorTurmasInativas || []), atualizada];
+            if(state.professorTurmaId === id) state.professorTurmaId = null;
+          }
+          state.professorTurmaConfirmId = null;
+        } catch(err){
+          state.professorTurmaErro = `Não foi possível ${reativar ? "reativar" : "desativar"} a turma${err.code ? ` (${err.code})` : ""}.`;
+        } finally {
+          state.professorTurmaTrocandoId = null;
+          render();
+        }
+        break;
+      }
       case "professor-toggle-turma":
         state.professorTurmaDetalheId = state.professorTurmaDetalheId === el.dataset.id ? null : el.dataset.id;
         render();
         break;
       case "professor-abrir-turma-em": {
+        state.professorTurmaDetalheId = null;   // fecha o pop-up da turma
         state.professorTurmaId = el.dataset.id;
         state.professorTab = el.dataset.tab === "avaliacoes" ? "avaliacoes" : "aulas";
         state.professorNotasSalvas = false;
@@ -17549,7 +17871,130 @@ function bindEvents(){
 
       case "abrir-turma-detalhe": {
         state.turmaDetalheId = el.dataset.id;
+        state.instTurmaExcluirConfirmId = null;
+        state.instTurmaStatusErro = "";
         render();
+        break;
+      }
+
+      case "abrir-arquivadas":
+        state.arqAberto = true; state.arqLiberado = false; state.arqErro = "";
+        state.arqVerId = null; state.arqConfirmaExcluirId = null;
+        render();
+        break;
+
+      case "fechar-arquivadas":
+        state.arqAberto = false; state.arqLiberado = false; state.arqErro = "";
+        state.arqVerId = null; state.arqConfirmaExcluirId = null;
+        render();
+        break;
+
+      case "arq-liberar": {
+        const senha = document.getElementById("arq-senha")?.value || "";
+        if(state.arqValidando) break;
+        if(!senha){ state.arqErro = "Digite a sua senha."; render(); break; }
+        state.arqValidando = true; state.arqErro = ""; render();
+        try {
+          const cred = EmailAuthProvider.credential(auth.currentUser.email, senha);
+          await reauthenticateWithCredential(auth.currentUser, cred);
+          state.arqLiberado = true;
+        } catch(err){
+          const c = err?.code || "";
+          state.arqErro = c === "auth/too-many-requests" ? "Muitas tentativas. Aguarde um pouco e tente de novo."
+            : ["auth/wrong-password", "auth/invalid-credential", "auth/invalid-login-credentials"].includes(c) ? "Senha incorreta."
+            : `Não foi possível confirmar agora${c ? ` (${c})` : ""}.`;
+        } finally {
+          state.arqValidando = false;
+          render();
+        }
+        break;
+      }
+
+      case "arq-ver":
+        state.arqVerId = state.arqVerId === el.dataset.id ? null : el.dataset.id;
+        render();
+        break;
+
+      case "arq-cancelar-excluir":
+        state.arqConfirmaExcluirId = null;
+        render();
+        break;
+
+      case "arq-desarquivar": {
+        const id = el.dataset.id;
+        const t = (state.instTurmasArquivadas || []).find(x => x.id === id);
+        if(!t || state.arqTrabalhandoId) break;
+        state.arqTrabalhandoId = id; state.arqErro = ""; render();
+        try {
+          const agora = new Date().toISOString();
+          // volta como INATIVA (a secretaria reativa em Turmas); os 30 dias recomeçam
+          const patch = {
+            arquivada: false, arquivadaEm: "", arquivadaMotivo: "",
+            ativa: false, inativadaEm: agora,
+            semAlunosDesde: (t.alunos || []).length ? "" : agora,
+            atividadeAtualizadaEm: agora, atividadeAtualizadaPorId: state.authUser.uid,
+          };
+          await updateDoc(doc(db, "turmas", id), patch);
+          state.instTurmasArquivadas = (state.instTurmasArquivadas || []).filter(x => x.id !== id);
+          state.instTurmas = [...(state.instTurmas || []), { ...t, ...patch }];
+          state.arqVerId = null;
+        } catch(err){
+          state.arqErro = `Não foi possível desarquivar a turma${err.code ? ` (${err.code})` : ""}.`;
+        } finally {
+          state.arqTrabalhandoId = null;
+          render();
+        }
+        break;
+      }
+
+      case "arq-excluir": {
+        const id = el.dataset.id;
+        const t = (state.instTurmasArquivadas || []).find(x => x.id === id);
+        if(!t || state.arqTrabalhandoId) break;
+        if(state.arqConfirmaExcluirId !== id){ state.arqConfirmaExcluirId = id; render(); break; }
+        state.arqTrabalhandoId = id; state.arqErro = ""; render();
+        try {
+          await deleteDoc(doc(db, "turmas", id));
+          await apagarExcecoesDaTurma(t.escolaId, id);
+          state.instTurmasArquivadas = (state.instTurmasArquivadas || []).filter(x => x.id !== id);
+          state.arqVerId = null;
+        } catch(err){
+          state.arqErro = `Não foi possível excluir a turma${err.code ? ` (${err.code})` : ""}.`;
+        } finally {
+          state.arqTrabalhandoId = null;
+          state.arqConfirmaExcluirId = null;
+          render();
+        }
+        break;
+      }
+
+      case "inst-cancelar-excluir-turma":
+        state.instTurmaExcluirConfirmId = null;
+        render();
+        break;
+
+      case "inst-excluir-turma": {
+        const id = el.dataset.id;
+        if(state.instTurmaExcluindoId) break;
+        if(state.instTurmaExcluirConfirmId !== id){
+          state.instTurmaExcluirConfirmId = id;
+          render();
+          break;
+        }
+        state.instTurmaExcluindoId = id;
+        state.instTurmaStatusErro = "";
+        render();
+        try {
+          await deleteDoc(doc(db, "turmas", id));
+          state.instTurmas = (state.instTurmas || []).filter(x => x.id !== id);
+          state.turmaDetalheId = null;
+        } catch(err){
+          state.instTurmaStatusErro = `Não foi possível excluir a turma${err.code ? ` (${err.code})` : ""}.`;
+        } finally {
+          state.instTurmaExcluindoId = null;
+          state.instTurmaExcluirConfirmId = null;
+          render();
+        }
         break;
       }
 
@@ -17626,6 +18071,12 @@ function bindEvents(){
         const id = el.dataset.id;
         const professorId = state.profTurmasModalId;
         if(!id || !professorId) break;
+        if(state.profTurmaExcluirConfirmId !== id){
+          state.profTurmaExcluirConfirmId = id;   // 1º toque só pede confirmação
+          render();
+          break;
+        }
+        state.profTurmaExcluirConfirmId = null;
         state.profTurmaExcluindoId = id;
         state.profTurmasModalErro = "";
         render();
