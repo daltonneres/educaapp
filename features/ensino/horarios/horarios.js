@@ -1642,9 +1642,21 @@ export function criarHorarios(ctx){
       if(m.editId){
         const { escola, escolaId: _e, ...alteraveis } = dados;   // escola da turma não muda na edição
         if(e.papel === "professor"){ delete alteraveis.alunos; delete alteraveis.professorId; }   // só a secretaria mexe nesses dois
+        // Troca de professor = transferência: salva o resto aqui e abre o modal de
+        // transferência (data em que o novo assume + o que fazer com as chamadas).
+        const antes = turmaPorId(m.editId);
+        const trocaProfessor = e.papel === "instituicao" && antes?.professorId && alteraveis.professorId && alteraveis.professorId !== antes.professorId
+          && typeof ctx.abrirTransferencia === "function";
+        if(trocaProfessor) delete alteraveis.professorId;
         await updateDoc(doc(db, "turmas", m.editId), alteraveis);
         atualizarTurmaLocal(m.editId, alteraveis);
         H.aviso = `Turma ${nome} atualizada.`;
+        if(trocaProfessor){
+          H.aviso = `Turma ${nome} atualizada. Confirme a troca de professor na janela de transferência.`;
+          H.modal = null;
+          ctx.abrirTransferencia([m.editId], antes.professorId, f.professorId);
+          return;
+        }
       } else {
         const ref = doc(collection(db, "turmas"));
         await setDoc(ref, dados);

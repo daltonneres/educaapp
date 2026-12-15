@@ -56,6 +56,7 @@
 /* Logo do Edubug: coloque a imagem na pasta imgs/ (ex.: imgs/edubug.jpeg).
    Ele tenta estes nomes em ordem; se nenhum existir, fica o 🐞. */
 import { criarCerebro } from "./cerebro.js";
+import { CHAMADA_PRAZO_DIAS, dentroDoPrazoProfessor } from "../../ensino/chamada-regras.js";
 
 const LOGOS = ["imgs/edubug.jpeg", "imgs/edubug.jpg", "imgs/Edubug.jpeg", "imgs/Edubug.jpg", "imgs/EduBug.jpeg", "imgs/EduBug.jpg", "imgs/edubug.png"];
 
@@ -302,8 +303,33 @@ const GUIAS = [
       "Se ela nunca teve acesso, **crie o login**; se saiu da escola, dá pra **excluir** o acesso.",
       "Quem estava logado com a senha antiga é desconectado em até 1 hora.",
     ] },
+  { papeis: ["instituicao"], quando: [["turma", "professor", "chamada", "chamadas"], ["transferir", "transferencia", "trocar", "troca", "passar", "substituir", "substituto", "substituta", "mudar"]],
+    aba: "professores", titulo: "Transferir turma (e chamadas) para outro professor",
+    passos: [
+      "Abra **Professores** e toque no nome do professor que vai sair da turma (ou abra a turma na aba **Turmas**).",
+      "Toque em **Transferir** na turma (ou **Transferir todas as turmas**).",
+      "Escolha o **novo professor** e a **data** em que ele assume (pode ser um dia que já passou).",
+      "Em **Chamadas**: **Só a partir dessa data** (recomendado) ou **Levar todo o histórico da turma**. Confirme.",
+      "Pendências de antes da data ficam com a secretaria (**Registrar histórico de chamada**). Antes de **excluir** um professor, transfira as turmas dele.",
+    ] },
+  { papeis: ["instituicao"], quando: [["chamada", "chamadas"], ["prazo", "pendente", "pendentes", "pendencia", "pendencias", "atrasada", "atrasadas", "antiga", "historico", "dias"]],
+    aba: "relatorio", titulo: "Prazo da chamada e pendências",
+    passos: [
+      "Até **30 dias** depois da aula, o professor registra ou edita a chamada sozinho (em **Relatórios**, no app dele).",
+      "Com **31 dias ou mais**, ele toca em **Solicitar ajuste** e o pedido chega pelo WhatsApp; a secretaria registra ou corrige na aba **Registrar histórico de chamada**.",
+      "Pendências só contam a partir de **19/10/2026**, quando os professores começaram a usar o app: aulas anteriores sem chamada não aparecem como pendentes.",
+      "Turma transferida: o novo professor só responde pelas aulas a partir da data da transferência.",
+    ] },
 
   /* ---------- PROFESSOR ---------- */
+  { papeis: ["professor"], quando: [["chamada", "chamadas"], ["prazo", "pendente", "pendentes", "pendencia", "pendencias", "atrasada", "atrasadas", "esqueci", "antiga", "dias", "passou"]],
+    aba: "aulas", titulo: "Prazo da chamada e pendências",
+    passos: [
+      "Até **30 dias** depois da aula, você mesmo **registra** a chamada que faltou ou **edita** uma que já fez.",
+      "Abra **Relatórios** e toque no dia: **Chamada pendente · registrar** ou **Editar chamada**. Laranja = pendente no prazo; vermelho = prazo vencido.",
+      "Com **31 dias ou mais**, toque em **Solicitar ajuste**: eu monto o pedido para a secretaria (ou escreva **corrigir chamada**).",
+      "As pendências contam a partir de **19/10/2026**, quando os professores começaram a usar o app. Turma transferida para você: só a partir da data da transferência.",
+    ] },
   { papeis: ["professor"], quando: [["turma"], ["criar", "nova", "novo", "cadastrar", "montar", "fazer", "adicionar"]],
     aba: "horarios", titulo: "Criar turma com dias e horários",
     passos: [
@@ -660,7 +686,7 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
     const turmas = state.data.professorTurmas || [];
     if(!turmas.length){ falar([bot("Você ainda não tem turma vinculada. Fale com a secretaria para vincular suas turmas.")]); return; }
     S.fluxo = { tipo: "ajuste" };
-    falar([bot("Chamada ou conteúdo de um dia que já passou só a secretaria corrige. Eu monto o pedido pra você. **Qual turma?**",
+    falar([bot(`Aula de até **${CHAMADA_PRAZO_DIAS} dias** atrás você mesmo registra ou corrige em **Relatórios** (toque na aula). Com **mais de ${CHAMADA_PRAZO_DIAS} dias** (ou de antes de a turma ser transferida para você), quem ajusta é a secretaria — eu monto o pedido. **Qual turma?**`,
       opcoes(turmas.map((t) => ({ rotulo: t.nome, fn: () => { S.fluxo = { tipo: "ajuste", turma: t, espera: "ajuste-data" }; falar([bot("Qual foi o **dia da aula**? (ex.: 14/10, ontem)")]); } }))))]);
   }
 
@@ -1576,6 +1602,17 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
       const d = lerData(texto);
       if(!d){ await falar([bot("Não entendi a data. Escreva assim: **14/10** ou **ontem**.")]); return true; }
       if(d.data > new Date()){ await falar([bot("Essa data ainda não chegou. Qual foi o dia da aula?")]); return true; }
+      const iso = `${d.data.getFullYear()}-${String(d.data.getMonth() + 1).padStart(2, "0")}-${String(d.data.getDate()).padStart(2, "0")}`;
+      const hojeIso = (() => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`; })();
+      const desde = String(f.turma?.professorDesde || "");
+      if(dentroDoPrazoProfessor(iso, hojeIso) && !(desde && iso < desde)){
+        // no prazo: o próprio professor resolve — mas deixa pedir mesmo assim
+        f.dataTexto = d.texto;
+        await falar([bot(`A aula de **${d.texto}** ainda está dentro do prazo de ${CHAMADA_PRAZO_DIAS} dias: você mesmo registra ou corrige. Abra **Relatórios**, toque no dia e depois em **Editar chamada** (ou **Chamada pendente · registrar**).`,
+          opcoes([{ rotulo: "Mesmo assim, pedir à secretaria", fn: () => { f.espera = "ajuste-texto"; falar([bot("Certo. Me diga **o que precisa ser ajustado** (ex.: “A Maria faltou, mas está presente”).")]); } }]))]);
+        f.espera = "";
+        return true;
+      }
       f.dataTexto = d.texto; f.espera = "ajuste-texto";
       await falar([bot(`Dia **${d.texto}**. Agora me diga **o que precisa ser ajustado** (ex.: “A Maria faltou, mas está presente”).`)]);
       return true;
@@ -2198,5 +2235,16 @@ export function criarEdubug({ state, escapeHtml, contexto, manuais, executar, SE
 
   function resetar(){ limpar(); }
 
-  return { sincronizar, resetar };
+  /* Botão "Solicitar ajuste" (Relatórios do professor): abre o Edubug já com a
+     turma e o dia preenchidos, só falta dizer o que ajustar. */
+  function pedirAjuste(turmaId, dataISO){
+    const t = (state.data.professorTurmas || []).find((x) => x.id === turmaId);
+    if(!t || !/^\d{4}-\d{2}-\d{2}$/.test(String(dataISO || ""))) return;
+    if(!S.aberto) alternar(true);
+    const texto = dataISO.split("-").reverse().join("/");
+    S.fluxo = { tipo: "ajuste", turma: t, dataTexto: texto, espera: "ajuste-texto" };
+    falar([bot(`Vamos pedir o ajuste da chamada de **${t.nome}** do dia **${texto}** (passou do prazo de ${CHAMADA_PRAZO_DIAS} dias, então quem registra é a secretaria).\n\nMe diga **o que precisa ser feito** (ex.: “registrar a chamada: todos presentes, conteúdo Present Perfect” ou “a Maria faltou, mas está presente”).`)]);
+  }
+
+  return { sincronizar, resetar, pedirAjuste };
 }

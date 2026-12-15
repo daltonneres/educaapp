@@ -29,6 +29,8 @@
        usuário (chave educa:uso:<uid>). Não grava nada no Firestore.
    ================================================================== */
 
+import { CHAMADA_PRAZO_DIAS, CHAMADA_PENDENCIAS_INICIO, dataBr } from "../../ensino/chamada-regras.js";
+
 const AULA_OK = ["normal", "alterada", "reposicao"];   // status de aula que realmente acontece
 const TIQUE_MS = 30 * 1000;                            // o relógio da tela anda a cada 30 s
 const TIQUES_PARA_ATUALIZAR = 10;                      // a cada 10 tiques (5 min) relê as chamadas
@@ -393,7 +395,9 @@ export function criarInicio(ctx){
     if(!ehProfessor()) return "";
     const itens=state.professorRelatorios?.pendenciasHistoricas || [];
     if(!itens.length) return "";
-    return `<section class="ini-historico-aviso"><div class="ini-historico-topo"><div><strong>${itens.length} chamada${itens.length===1?" pendente":"s pendentes"} nos últimos 30 dias</strong><span>Você pode registrar chamadas de até 15 dias. As anteriores ficam bloqueadas e precisam ser solicitadas à secretaria.</span></div><button type="button" class="attendance-btn" data-action="set-professor-tab" data-key="relatorios">Ver todas</button></div></section>`;
+    const vencidas=itens.filter(x=>x.vencida).length, noPrazo=itens.length-vencidas;
+    const detalhe=`${noPrazo?`${noPrazo} dentro do prazo, você mesmo registra em Relatórios.`:""}${noPrazo&&vencidas?" ":""}${vencidas?`${vencidas} com prazo vencido: solicite à secretaria.`:""}`;
+    return `<section class="ini-historico-aviso"><div class="ini-historico-topo"><div><strong>${itens.length} chamada${itens.length===1?" pendente":"s pendentes"} desde ${dataBr(CHAMADA_PENDENCIAS_INICIO)}</strong><span>${detalhe} Prazo do professor: até ${CHAMADA_PRAZO_DIAS} dias após a aula.</span></div><button type="button" class="attendance-btn" data-action="set-professor-tab" data-key="relatorios">Ver todas</button></div></section>`;
   }
 
   /* ================================================================

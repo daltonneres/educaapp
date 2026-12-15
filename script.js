@@ -232,6 +232,7 @@ import {
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import { firebaseConfig } from "../infra/firebase-config.js";
 import { criarHorarios } from "../features/ensino/horarios/horarios.js";
+import { CHAMADA_PRAZO_DIAS, CHAMADA_PENDENCIAS_INICIO, diasDesdeAula, dentroDoPrazoProfessor, inicioPendenciasDaTurma, contaComoPendencia, dataBr, professorDaTurmaNaData } from "../features/ensino/chamada-regras.js";   // prazo da chamada, início das pendências e transferência
 import { criarConteudos } from "../features/ensino/conteudos/conteudos.js";
 import { criarRelatorios } from "../features/ensino/relatorios/relatorios.js";
 import { criarSuporte } from "../features/comunicacao/suporte/suporte.js";
@@ -958,7 +959,9 @@ const MANUAIS_INSTITUICAO = [
   { professor: true, categoria: "horarios", tipo: "passo", titulo: "Lembretes e avisos para a turma", descricao: "Enviar recado que aparece no calendário dos alunos e responsáveis da turma.", url: "docs/manuais/horarios.html#lembrete" },
   { professor: true, categoria: "horarios", tipo: "passo", titulo: "Criar turma com dias e horários", descricao: "Nome, professor, disciplina, sala, encontros da semana e alunos; como resolver \"Turmas sem horário definido\".", url: "docs/manuais/horarios.html#turma" },
   { professor: true, categoria: "horarios", tipo: "passo", titulo: "Anotações pessoais", descricao: "Anotações que só você vê, soltas ou ligadas a uma turma.", url: "docs/manuais/horarios.html#anotacoes" },
-  { categoria: "horarios", tipo: "visual", titulo: "Relatório do dia: quem fez a chamada hoje", descricao: "Aulas previstas, chamadas feitas e pendentes, quem faltou e o que fazer com chamada atrasada (inclusive o prazo de 15 dias do professor).", url: "docs/manuais/relatorio-do-dia.html" },
+  { categoria: "horarios", tipo: "visual", titulo: "Relatório do dia: quem fez a chamada hoje", descricao: "Aulas previstas, chamadas feitas e pendentes, quem faltou e o que fazer com chamada atrasada (inclusive o prazo de 30 dias do professor e as pendências contadas desde 19/10).", url: "docs/manuais/relatorio-do-dia.html" },
+  { professor: true, categoria: "horarios", tipo: "referencia", titulo: "Normas da chamada: prazo de 30 dias e pendências desde 19/10", descricao: "Até 30 dias o professor registra e edita sozinho; com 31 dias ou mais, Solicitar ajuste para a secretaria. Cores de Relatórios e pendências desde 19/10, início do uso do app.", url: "docs/manuais/chamada-prazos-e-transferencia.html#prazo" },
+  { categoria: "horarios", tipo: "passo", titulo: "Transferir turma (e chamadas) para outro professor", descricao: "Trocar o professor de uma turma ou de todas as turmas de alguém: data em que o novo assume, levar só as chamadas a partir dela ou todo o histórico, e o que fazer antes de excluir um professor.", url: "docs/manuais/chamada-prazos-e-transferencia.html#transferencia" },
   { categoria: "horarios", tipo: "referencia", titulo: "Como avisar as famílias: qual ferramenta usar", descricao: "Horários, Calendário da unidade ou Comunicados: quando usar cada um e quem recebe.", url: "docs/manuais/avisar-familias.html" },
 
   // ---- Financeiro
@@ -985,7 +988,7 @@ const MANUAIS_INSTITUICAO = [
   { professor: true, categoria: "pedagogico", tipo: "visual", titulo: "Conteúdos por turma: o que já foi dado", descricao: "Relatório aula a aula de cada turma, aulas sem conteúdo informado e, para a secretaria, como corrigir uma aula que já passou.", url: "docs/manuais/conteudos.html#por-turma" },
 
   // ---- Guias por perfil
-  { professor: true, categoria: "perfis", tipo: "visual", titulo: "Guia do professor: chamada, conteúdos e notas", descricao: "Aulas de hoje, Conteúdos do semestre e Notas e atividades — e como isso vira o boletim.", url: "docs/manuais/guia-professor.html" },
+  { professor: true, categoria: "perfis", tipo: "visual", titulo: "Guia do professor: chamada, conteúdos e notas", descricao: "Aulas de hoje, prazo de 30 dias da chamada, turma transferida, Conteúdos do semestre e Notas e atividades — e como isso vira o boletim.", url: "docs/manuais/guia-professor.html" },
   { categoria: "perfis", tipo: "visual", titulo: "Guia do aluno e do responsável", descricao: "Calendário, boletim, presença, certificados, financeiro e comunicados, como a família vê.", url: "docs/manuais/guia-familia.html" },
 
   // ---- Funções automáticas
@@ -1593,6 +1596,8 @@ const state = {
   profTurmasModalMensagem: "",
   profTurmaExcluindoId: null,
   profTurmaExcluirConfirmId: null,   // 1º toque na lixeira do modal de turmas do professor (secretaria)
+  // modal "Transferir turma" (secretaria): { turmaIds, origemId, novoProfessorId, aPartirDe, levar, salvando, erro, resultado }
+  transfTurma: null,
   professorTurmaConfirmId: null,     // professor: confirmando "Desativar turma"
   professorTurmaTrocandoId: null,    // professor: desativando/reativando agora
   professorTurmaErro: "",
@@ -2331,6 +2336,8 @@ const horarios = criarHorarios({
     ? carregarEventosDoProfessor(forcar)
     : carregarEventosDaInstituicao(state.escolaSelecionadaId, forcar),
   garantirTurmas: () => garantirTurmasDaUnidade(),
+  // secretaria trocou o professor ao editar a turma -> modal de transferência (chamadas vão junto)
+  abrirTransferencia: (turmaIds, origemId, novoProfessorId) => abrirTransferenciaDeTurmas(turmaIds, origemId, novoProfessorId),
   garantirEquipe: () => {
     const id = state.escolaSelecionadaId;
     if(id && (state.gestaoProfessores === null || state.gestaoEquipeEscolaId !== id) && !state.gestaoEquipeCarregando){
@@ -2386,6 +2393,10 @@ async function professorAbrirChamada(turmaId){
 }
 
 async function professorAbrirChamadaHistorica(turmaId, data){
+  if(data && !dentroDoPrazoProfessor(data, dataDeHojeISO())){
+    alert(`O prazo do professor é de ${CHAMADA_PRAZO_DIAS} dias para registrar ou editar. Para uma chamada mais antiga, use "Solicitar ajuste" em Relatórios (a secretaria faz).`);
+    return;
+  }
   state.professorChamadaData=data;
   await professorAbrirChamada(turmaId);
 }
@@ -4881,12 +4892,20 @@ async function carregarRelatoriosProfessor(){
   finally { R.carregando = false; render(); }
 }
 
+/* Aulas sem chamada do professor, de ontem para trás até CHAMADA_PENDENCIAS_INICIO
+   (19/10/2026). Cada turma só conta a partir de inicioPendenciasDaTurma — se a turma
+   foi transferida, as aulas de antes da transferência não são deste professor.
+   vencida = passou do prazo de CHAMADA_PRAZO_DIAS (só a secretaria registra). */
 function professorPendenciasHistoricas(registros){
   const hoje=dataDeHojeISO(), salvos=new Set((registros||[]).map(r=>`${r.turmaId}_${r.data}`)), itens=[];
-  for(let n=1;n<=30;n++){
+  const turmas=state.data.professorTurmas||[];
+  for(let n=1;n<=400;n++){
     const data=relSomarDias(hoje,-n);
-    const aulasUnicas=new Map((horarios.aulasDoDia(data)||[]).filter(a=>AULA_OK.includes(a.status)).map(a=>[a.turma.id,a]));
-    [...aulasUnicas.values()].filter(a=>!salvos.has(`${a.turma.id}_${data}`)).forEach(a=>itens.push({data,turmaId:a.turma.id,turmaNome:a.turma.nome||"Turma",vencida:n>15}));
+    if(data<CHAMADA_PENDENCIAS_INICIO) break;
+    const aulasUnicas=new Map((horarios.aulasDoDia(data)||[]).filter(a=>AULA_OK.includes(a.status)&&turmas.some(t=>t.id===a.turma.id)).map(a=>[a.turma.id,a]));
+    [...aulasUnicas.values()]
+      .filter(a=>!salvos.has(`${a.turma.id}_${data}`)&&contaComoPendencia(turmas.find(t=>t.id===a.turma.id)||a.turma,data))
+      .forEach(a=>itens.push({data,turmaId:a.turma.id,turmaNome:a.turma.nome||"Turma",vencida:n>CHAMADA_PRAZO_DIAS}));
   }
   return itens.sort((a,b)=>b.data.localeCompare(a.data));
 }
@@ -4896,17 +4915,21 @@ function professorRelatoriosView(){
   const [ano, numeroMes] = mes.split("-").map(Number), primeiro = new Date(ano, numeroMes - 1, 1), diasMes = new Date(ano, numeroMes, 0).getDate();
   const offset = (primeiro.getDay() + 6) % 7, iso = d => `${mes}-${String(d).padStart(2,"0")}`;
   const regs = new Map(R.registros.map(r => [`${r.turmaId}_${r.data}`, r])), dias=[];
+  const turmasProf=state.data.professorTurmas||[], turmaDe=a=>turmasProf.find(t=>t.id===a.turma.id)||a.turma;
+  // aula sem chamada antes do início das pendências (19/10 ou da transferência da turma) não aparece
+  const aulasDoDiaProf=data=>[...new Map((horarios.aulasDoDia(data)||[]).filter(a=>!['cancelada','semaula','saiu'].includes(a.status)&&turmasProf.some(t=>t.id===a.turma.id)&&(regs.has(`${a.turma.id}_${data}`)||data>hoje||contaComoPendencia(turmaDe(a),data))).map(a=>[a.turma.id,a])).values()];
   for(let d=1; d<=diasMes; d++){
-    const data=iso(d), aulas=[...new Map((horarios.aulasDoDia(data)||[]).filter(a=>!['cancelada','semaula','saiu'].includes(a.status)&&(state.data.professorTurmas||[]).some(t=>t.id===a.turma.id)).map(a=>[a.turma.id,a])).values()];
-    const pendentes=aulas.filter(a=>!regs.has(`${a.turma.id}_${data}`)); if(aulas.length) dias.push({data,aulas,pendentes});
+    const data=iso(d), aulas=aulasDoDiaProf(data);
+    const pendentes=aulas.filter(a=>!regs.has(`${a.turma.id}_${data}`)&&data<=hoje); if(aulas.length) dias.push({data,aulas,pendentes});
   }
   const registrosMes=R.registros.filter(r=>(r.data||"").startsWith(mes)).sort((a,b)=>b.data.localeCompare(a.data));
-  const atrasos=dias.flatMap(d=>d.pendentes.map(a=>({data:d.data,turma:a.turma}))).filter(x=>{const diff=(new Date(hoje+"T00:00:00")-new Date(x.data+"T00:00:00"))/86400000;return diff>=0&&diff<=15;});
-  const vencidas=dias.flatMap(d=>d.pendentes.map(a=>({data:d.data,turma:a.turma}))).filter(x=>(new Date(hoje+"T00:00:00")-new Date(x.data+"T00:00:00"))/86400000>15);
+  // os avisos do topo usam TODAS as pendências (desde 19/10), não só as do mês aberto
+  const todasPend=R.pendenciasHistoricas||[];
+  const atrasos=todasPend.filter(x=>!x.vencida), vencidas=todasPend.filter(x=>x.vencida);
   const dataSelecionada=R.data||hoje;
   const semana=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
   const celulas=Array.from({length:offset},()=>`<span class="pr-cal-vazio"></span>`).concat(Array.from({length:diasMes},(_,i)=>{
-    const d=i+1,data=iso(d),dia=dias.find(x=>x.data===data), vencido=dia?.pendentes.some(()=> (new Date(hoje+"T00:00:00")-new Date(data+"T00:00:00"))/86400000>15), status=!dia||data>hoje?"sem-aula":vencido?"vencido":dia.pendentes.length?"pendente":"ok";
+    const d=i+1,data=iso(d),dia=dias.find(x=>x.data===data), vencido=!!dia?.pendentes.length&&diasDesdeAula(data,hoje)>CHAMADA_PRAZO_DIAS, status=!dia||data>hoje?"sem-aula":vencido?"vencido":dia.pendentes.length?"pendente":"ok";
     return `<button type="button" class="pr-cal-dia ${status} ${data===dataSelecionada?"selecionado":""}" title="${data>hoje&&dia?"Aula futura":dia?`${dia.aulas.length-dia.pendentes.length} chamada(s) feita(s) · ${dia.pendentes.length} pendente(s)`:"Sem aula"}" data-action="pr-dia" data-data="${data}">${d}</button>`;
   })).join("");
   const dataRef=R.data||hoje, dataBase=new Date(dataRef+"T00:00:00"), inicioSemana=new Date(dataBase), fimSemana=new Date(dataBase);
@@ -4917,25 +4940,31 @@ function professorRelatoriosView(){
   else if(R.periodo==="semana"){for(let d=new Date(inicioSemana);d<=fimSemana;d.setDate(d.getDate()+1))datasPeriodo.push(isoData(d));}
   else for(let d=1;d<=diasMes;d++)datasPeriodo.push(iso(d));
   const itensPeriodo=datasPeriodo.flatMap(data=>{
-    const aulas=[...new Map((horarios.aulasDoDia(data)||[]).filter(a=>!['cancelada','semaula','saiu'].includes(a.status)&&(state.data.professorTurmas||[]).some(t=>t.id===a.turma.id)).map(a=>[a.turma.id,a])).values()];
+    const aulas=aulasDoDiaProf(data);
     const itens=aulas.map(a=>({data,turma:a.turma,registro:regs.get(`${a.turma.id}_${data}`)}));
     R.registros.filter(r=>r.data===data&&!itens.some(x=>x.turma.id===r.turmaId)).forEach(r=>itens.push({data,turma:{id:r.turmaId,nome:r.turmaNome,disciplina:r.disciplina},registro:r}));
     return itens;
-  }).filter(x=>x.registro||x.data>hoje||(new Date(hoje+"T00:00:00")-new Date(x.data+"T00:00:00"))/86400000<=30)
-    .sort((a,b)=>a.data.localeCompare(b.data)||String(a.turma.nome).localeCompare(String(b.turma.nome),"pt-BR"));
-  const temMaisAntiga=datasPeriodo.some(data=>(new Date(hoje+"T00:00:00")-new Date(data+"T00:00:00"))/86400000>30&&(horarios.aulasDoDia(data)||[]).some(a=>AULA_OK.includes(a.status)&&!regs.has(`${a.turma.id}_${data}`)));
+  }).sort((a,b)=>a.data.localeCompare(b.data)||String(a.turma.nome).localeCompare(String(b.turma.nome),"pt-BR"));
+  const temMaisAntiga=datasPeriodo.some(data=>data<CHAMADA_PENDENCIAS_INICIO);
   const grupos=new Map(); itensPeriodo.forEach(x=>{if(!grupos.has(x.data))grupos.set(x.data,[]);grupos.get(x.data).push(x);});
   const linhas=[...grupos].map(([data,itens])=>`<h4 class="pr-list-heading">${escapeHtml(formatarDataBr(data))}</h4>${itens.map(x=>{
-    const vencida=!x.registro&&(new Date(hoje+"T00:00:00")-new Date(x.data+"T00:00:00"))/86400000>15;
-    return `<div class="pr-rel-linha"><div><strong>${escapeHtml(x.turma.nome||"Turma")}</strong><small>${escapeHtml(x.turma.disciplina||"")}</small></div>${x.registro?`<span class="pr-status-ok">Chamada realizada</span>`:x.data>hoje?`<span class="pr-aula-futura">Aula agendada</span>`:vencida?`<span class="pr-prazo-vencido">Prazo encerrado · solicite à secretaria</span>`:`<button class="attendance-btn" data-action="pr-ir-data" data-data="${x.data}" data-turma="${escapeHtml(x.turma.id)}">Chamada pendente · registrar</button>`}</div>`;
+    const foraPrazo=x.data<=hoje&&diasDesdeAula(x.data,hoje)>CHAMADA_PRAZO_DIAS, tid=escapeHtml(x.turma.id);
+    const pedir=`<button type="button" class="attendance-btn" data-action="pr-pedir-ajuste" data-data="${x.data}" data-turma="${tid}" title="Passou de ${CHAMADA_PRAZO_DIAS} dias: a secretaria faz o ajuste">Solicitar ajuste</button>`;
+    // até 30 dias: o professor registra e edita sozinho; depois disso, pede ajuste à secretaria/suporte
+    const acao=x.registro
+      ? (foraPrazo?`<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><span class="pr-status-ok">Chamada realizada</span>${pedir}</span>`:`<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><span class="pr-status-ok">Chamada realizada</span><button type="button" class="attendance-btn" data-action="pr-ir-data" data-data="${x.data}" data-turma="${tid}">Editar chamada</button></span>`)
+      : x.data>hoje?`<span class="pr-aula-futura">Aula agendada</span>`
+      : foraPrazo?`<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><span class="pr-prazo-vencido">Prazo encerrado</span>${pedir}</span>`
+      : `<button class="attendance-btn" data-action="pr-ir-data" data-data="${x.data}" data-turma="${tid}">Chamada pendente · registrar</button>`;
+    return `<div class="pr-rel-linha"><div><strong>${escapeHtml(x.turma.nome||"Turma")}</strong><small>${escapeHtml(x.turma.disciplina||"")}</small></div>${acao}</div>`;
   }).join("")}`).join("");
   const totalDevidas=itensPeriodo.filter(x=>x.data<=hoje).length, feitasPeriodo=itensPeriodo.filter(x=>x.registro&&x.data<=hoje).length, pendentesPeriodo=totalDevidas-feitasPeriodo, futurasPeriodo=itensPeriodo.length-totalDevidas;
   const resumoPeriodo=itensPeriodo.length?`<div class="pr-period-summary"><strong>${totalDevidas?`${feitasPeriodo} de ${totalDevidas} chamadas realizadas`:"Sem chamadas para registrar ainda"}</strong><span>${pendentesPeriodo?`${pendentesPeriodo} pendente(s) · selecione para registrar`:futurasPeriodo?`${futurasPeriodo} aula(s) futura(s)`:"Tudo em dia neste período"}</span></div>`:"";
   const tituloPeriodo=R.periodo==="dia"?formatarDataBr(dataRef):R.periodo==="semana"?`${formatarDataBr(isoData(inicioSemana))} a ${formatarDataBr(isoData(fimSemana))}`:primeiro.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
   return `<h2 class="section-title">Relatórios de chamadas</h2><p class="section-eyebrow">Acompanhe suas chamadas por semana ou mês e registre aulas pendentes.</p>
-    <div class="pr-aviso ${vencidas.length?"pr-aviso-vencido":atrasos.length?"":"pr-aviso-ok"}"><strong>${vencidas.length?`${vencidas.length} chamada(s) com prazo vencido`:atrasos.length?"Há chamadas pendentes":"Prazo: até 15 dias após a aula."}</strong><span>${vencidas.length?"Chamadas com prazo vencido precisam ser solicitadas à secretaria; somente as pendentes há até 15 dias podem ser registradas por você.":atrasos.length?`${atrasos.length} pendência(s) em laranja; registre dentro dos 15 dias para não vencer.`:"Registre cada chamada nesse prazo para manter o calendário em dia."}</span></div>
-    <div class="pr-rel-grid"><section class="pr-cal-card"><div class="pr-cal-top"><button data-action="pr-mes" data-d="-1" aria-label="Mês anterior">‹</button><strong>${escapeHtml(primeiro.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}))}</strong><button data-action="pr-mes" data-d="1" aria-label="Próximo mês">›</button></div><div class="pr-cal-grid">${semana.map(d=>`<b>${d}</b>`).join("")}${celulas}</div><div class="pr-cal-leg"><span>Verde: em dia</span><span>Laranja: pendente até 15 dias</span><span>Vermelho: prazo vencido</span></div></section>
-    <section class="pr-list-card"><div class="pr-list-top"><strong>Chamadas do período · ${escapeHtml(tituloPeriodo)}</strong><div class="pr-period-controls">${R.periodo!=="mes"?`<button data-action="pr-navegar" data-d="-1" aria-label="Período anterior">‹</button>`:""}<button data-action="pr-periodo" data-p="dia" class="${R.periodo==="dia"?"ativo":""}">Dia</button><button data-action="pr-periodo" data-p="semana" class="${R.periodo==="semana"?"ativo":""}">Semana</button><button data-action="pr-periodo" data-p="mes" class="${R.periodo==="mes"?"ativo":""}">Mês</button>${R.periodo!=="mes"?`<button data-action="pr-navegar" data-d="1" aria-label="Próximo período">›</button>`:""}</div></div>${resumoPeriodo}${R.carregando?"Carregando…":R.erro?`<p class="teacher-error">${escapeHtml(R.erro)}</p>`:linhas||`<p class="section-eyebrow">${temMaisAntiga?"O prazo do professor encerrou. Solicite à secretaria o registro da chamada histórica.":"Nenhuma aula neste período."}</p>`}</section></div>`;
+    <div class="pr-aviso ${vencidas.length?"pr-aviso-vencido":atrasos.length?"":"pr-aviso-ok"}"><strong>${vencidas.length?`${vencidas.length} chamada(s) com prazo vencido`:atrasos.length?`${atrasos.length} chamada(s) pendente(s)`:`Prazo: até ${CHAMADA_PRAZO_DIAS} dias após a aula para registrar ou editar.`}</strong><span>${vencidas.length?`Com mais de ${CHAMADA_PRAZO_DIAS} dias, toque em Solicitar ajuste: a secretaria registra. Até ${CHAMADA_PRAZO_DIAS} dias, você mesmo registra ou edita.${atrasos.length?` Você ainda tem ${atrasos.length} dentro do prazo.`:""}`:atrasos.length?`Pendências em laranja; registre dentro dos ${CHAMADA_PRAZO_DIAS} dias para não vencer.`:"Dentro desse prazo você também pode editar uma chamada já feita. Depois dele, use Solicitar ajuste."} Pendências contadas a partir de ${dataBr(CHAMADA_PENDENCIAS_INICIO)}.</span></div>
+    <div class="pr-rel-grid"><section class="pr-cal-card"><div class="pr-cal-top"><button data-action="pr-mes" data-d="-1" aria-label="Mês anterior">‹</button><strong>${escapeHtml(primeiro.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}))}</strong><button data-action="pr-mes" data-d="1" aria-label="Próximo mês">›</button></div><div class="pr-cal-grid">${semana.map(d=>`<b>${d}</b>`).join("")}${celulas}</div><div class="pr-cal-leg"><span>Verde: em dia</span><span>Laranja: pendente até ${CHAMADA_PRAZO_DIAS} dias</span><span>Vermelho: prazo vencido</span></div></section>
+    <section class="pr-list-card"><div class="pr-list-top"><strong>Chamadas do período · ${escapeHtml(tituloPeriodo)}</strong><div class="pr-period-controls">${R.periodo!=="mes"?`<button data-action="pr-navegar" data-d="-1" aria-label="Período anterior">‹</button>`:""}<button data-action="pr-periodo" data-p="dia" class="${R.periodo==="dia"?"ativo":""}">Dia</button><button data-action="pr-periodo" data-p="semana" class="${R.periodo==="semana"?"ativo":""}">Semana</button><button data-action="pr-periodo" data-p="mes" class="${R.periodo==="mes"?"ativo":""}">Mês</button>${R.periodo!=="mes"?`<button data-action="pr-navegar" data-d="1" aria-label="Próximo período">›</button>`:""}</div></div>${resumoPeriodo}${R.carregando?"Carregando…":R.erro?`<p class="teacher-error">${escapeHtml(R.erro)}</p>`:linhas||`<p class="section-eyebrow">${temMaisAntiga?`Pendências só contam a partir de ${dataBr(CHAMADA_PENDENCIAS_INICIO)}. Para registrar uma chamada anterior, solicite à secretaria.`:"Nenhuma aula neste período."}</p>`}</section></div>`;
 }
 
 function professorTurmaAtual(){
@@ -5719,7 +5748,7 @@ function professorAulasHojeView(){
   return `
     <h2 class="section-title">Aulas de hoje</h2>
     <p class="section-eyebrow">${escapeHtml(dataDeHojeExtenso())}${aulas.length ? ` · ${feitas} de ${aulas.length} chamada${aulas.length === 1 ? "" : "s"} feita${feitas === 1 ? "" : "s"}` : ""}</p>
-    <div class="pr-aulas-dica"><span>Organize cada chamada em até 15 dias após a aula. Consulte outros dias e regularize pendências em Relatórios.</span><button type="button" class="attendance-btn" data-action="set-professor-tab" data-key="relatorios">Ver relatórios</button></div>
+    <div class="pr-aulas-dica"><span>Você registra ou edita cada chamada em até ${CHAMADA_PRAZO_DIAS} dias após a aula. Consulte outros dias e regularize pendências em Relatórios.</span><button type="button" class="attendance-btn" data-action="set-professor-tab" data-key="relatorios">Ver relatórios</button></div>
     ${state.professorChamadasHojeCarregando && aulas.length ? `<p class="section-eyebrow">Verificando as chamadas de hoje…</p>` : ""}
     <div class="aula-hoje-list">${cards || vazio}</div>
     ${outras}`;
@@ -5769,14 +5798,15 @@ function professorAulasView(){
         <div id="lesson-content-resultados" style="margin-top:8px;">${conteudoChamadaResultadosHtml(conteudosDaDisciplina)}</div>`;
   }
 
-  const rotuloRegistrar = state.professorRegistroSalvando ? "Salvando…" : (state.professorRegistroSalvo ? "Conteúdo registrado" : "Registrar conteúdo");
+  const diaAnterior = !!state.professorChamadaData && state.professorChamadaData !== dataDeHojeISO();
+  const rotuloRegistrar = state.professorRegistroSalvando ? "Salvando…" : (state.professorRegistroSalvo ? (diaAnterior ? "Salvar alterações" : "Conteúdo registrado") : "Registrar conteúdo");
   const carregandoAviso = state.professorRegistroCarregando ? `<p class="section-eyebrow" style="margin-top:10px;">Carregando a chamada de hoje…</p>` : "";
 
   return `
     <button type="button" class="attendance-btn" style="margin-bottom:12px;" data-action="professor-voltar-aulas">‹ Voltar às aulas de hoje</button>
     <h2 class="section-title">Chamada</h2>
     <p class="section-eyebrow">${escapeHtml(formatarDataBr(state.professorChamadaData || dataDeHojeISO()))}${state.professorChamadaData && state.professorChamadaData !== dataDeHojeISO() ? " · chamada de aula anterior" : ""}</p>
-    <p class="pr-call-reminder">Lembrete: organize e registre a chamada em até 15 dias após a aula. <button type="button" data-action="set-professor-tab" data-key="relatorios">Ver relatórios e pendências</button></p>
+    <p class="pr-call-reminder">Lembrete: você pode registrar ou editar a chamada em até ${CHAMADA_PRAZO_DIAS} dias após a aula; depois disso, peça ajuste à secretaria. <button type="button" data-action="set-professor-tab" data-key="relatorios">Ver relatórios e pendências</button></p>
     <div class="teacher-panel">
       <div class="teacher-panel-head"><div><h2>${escapeHtml(turma.nome)} · ${escapeHtml(turma.disciplina)}</h2><p>${escapeHtml(turma.escola)} · ${escapeHtml(turma.horario)} · ${escapeHtml(turma.sala)}</p></div><span class="pill pill-green">${present}/${turma.alunos.length} presentes</span></div>
       <h3>Chamada</h3>
@@ -6099,7 +6129,7 @@ function renderInstituicao(){
     navAction: "set-inst-tab",
     schoolBadge: `${ICONS.pinSmall} ${escapeHtml(school.nome)} — ${escapeHtml(school.uf)}`,
     schoolBadgeClickable: temMaisDeUmaEscola,
-  }) + alunoDetalheModal() + turmaDetalheModal() + turmasArquivadasModal() + horarios.modais() + professorTurmasModal() + editarProfessorModal() + fichaUsuarioModal() + aniversarioMsgModal() + importarTurmasModal() + responsavelVinculoModal() + acessoUsuarioModal() + contratoModal(state.contrato, {
+  }) + alunoDetalheModal() + turmaDetalheModal() + turmasArquivadasModal() + horarios.modais() + professorTurmasModal() + transferirTurmaModal() + editarProfessorModal() + fichaUsuarioModal() + aniversarioMsgModal() + importarTurmasModal() + responsavelVinculoModal() + acessoUsuarioModal() + contratoModal(state.contrato, {
     cursos: cursosEModalidadesDaEscola(school?.nome || ""),
     alunos: state.instAlunos || [],
     turmas: state.instTurmas || [],
@@ -7061,6 +7091,11 @@ function acessoUsuarioModal(){
   const blocoExcluir = state.acessoConfirmandoExclusao ? `
       <div class="aluno-modal-confirm">
         <p>Tem certeza? Isso apaga o cadastro${temLogin ? " e o acesso" : ""} de ${escapeHtml(state.acessoNome)} nesta unidade e não pode ser desfeito.</p>
+        ${(() => {
+          if(state.acessoTipo !== "professor") return "";
+          const qtd = (state.instTurmas || []).filter(t => t.professorId === state.acessoDocId).length;
+          return qtd ? `<p style="color:var(--red,#C4544A);">Este professor ainda tem ${qtd} turma${qtd === 1 ? "" : "s"} nesta unidade, que ${qtd === 1 ? "será excluída" : "serão excluídas"} junto. Para manter as turmas e as chamadas, cancele e use <strong>Transferir</strong> na aba Professores antes.</p>` : "";
+        })()}
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button type="button" class="btn-danger" data-action="confirmar-exclusao-acesso" ${state.acessoExcluindo ? "disabled" : ""}>${state.acessoExcluindo ? "Excluindo…" : `${ICONS.trash} Sim, excluir`}</button>
           <button type="button" class="btn-secondary" data-action="cancelar-exclusao-acesso" ${state.acessoExcluindo ? "disabled" : ""}>Cancelar</button>
@@ -7746,8 +7781,12 @@ function professorTurmasModal(){
           <span style="font-weight:600;color:var(--ink);font-size:13.5px;display:block;">${escapeHtml(t.nome)}</span>
           <span style="color:var(--slate);font-size:12px;">${escapeHtml(t.disciplina || "")}${t.horario ? ` · ${escapeHtml(t.horario)}` : ""}${t.sala ? ` · ${escapeHtml(t.sala)}` : ""} · ${(t.alunos || []).length} aluno(s)</span>
         </span>
+        <span style="display:flex;gap:6px;flex-shrink:0;">
+        <button type="button" class="attendance-btn" data-action="transf-abrir" data-id="${escapeHtml(t.id)}" data-origem="${escapeHtml(state.profTurmasModalId || "")}" title="Passar esta turma (e as chamadas) para outro professor">Transferir</button>
         <button type="button" class="attendance-btn" data-action="excluir-turma-professor" data-id="${escapeHtml(t.id)}" aria-label="Excluir turma" ${state.profTurmaExcluindoId === t.id ? "disabled" : ""}>${state.profTurmaExcluindoId === t.id ? "…" : state.profTurmaExcluirConfirmId === t.id ? "Confirmar" : ICONS.trash}</button>
-      </div>`).join("")}</div>`;
+        </span>
+      </div>`).join("")}</div>${state.profTurmasModalTurmas.length > 1 ? `
+      <button type="button" class="attendance-btn" style="margin-top:8px;" data-action="transf-abrir" data-ids="${escapeHtml(state.profTurmasModalTurmas.map(t => t.id).join(","))}" data-origem="${escapeHtml(state.profTurmasModalId || "")}">Transferir todas as turmas para outro professor</button>` : ""}`;
   }
 
   const alunosEscola = state.gestaoAlunosEscola || [];
@@ -8616,11 +8655,11 @@ function historicoChamadaInstituicaoView(){
     const status=H.presencas[nome]||"presente";
     return `<div class="attendance-row"><div class="attendance-student"><strong>${escapeHtml(nome)}</strong></div><div class="attendance-actions"><button class="attendance-btn ${status==="presente"?"active present":""}" data-action="hist-chamada-presenca" data-aluno="${escapeHtml(nome)}" data-status="presente">Presente</button><button class="attendance-btn ${status==="falta"?"active absent":""}" data-action="hist-chamada-presenca" data-aluno="${escapeHtml(nome)}" data-status="falta">Falta</button><button class="attendance-btn ${status==="justificada"?"active justified":""}" data-action="hist-chamada-presenca" data-aluno="${escapeHtml(nome)}" data-status="justificada">Justificada</button></div></div>`;
   }).join(""):"";
-  return `<h2 class="section-title">Registrar histórico de chamada</h2><p class="section-eyebrow">A secretaria pode registrar chamadas com mais de 15 dias quando o professor solicitar. Confira a turma e a data antes de salvar.</p>
+  return `<h2 class="section-title">Registrar histórico de chamada</h2><p class="section-eyebrow">A secretaria pode registrar chamadas com mais de ${CHAMADA_PRAZO_DIAS} dias quando o professor solicitar, e também as de antes de uma transferência de turma. Confira a turma e a data antes de salvar.</p>
     <div class="teacher-panel"><div class="hist-chamada-form"><label>Data da aula<input id="hist-chamada-data" class="teacher-text-input" type="date" max="${dataDeHojeISO()}" value="${escapeHtml(H.data)}"></label><label>Turma<select id="hist-chamada-turma" class="teacher-text-input"><option value="">Selecione uma turma</option>${turmas.map(t=>`<option value="${escapeHtml(t.id)}" ${H.turmaId===t.id?"selected":""}>${escapeHtml(t.nome)} · ${escapeHtml(t.disciplina||"")}</option>`).join("")}</select></label><button type="button" class="teacher-primary-btn" data-action="hist-chamada-carregar" ${H.carregando||!turmas.length?"disabled":""}>${H.carregando?"Carregando…":"Abrir chamada"}</button></div>
     ${!turmas.length?`<p class="section-eyebrow">${state.instTurmasCarregando?"Carregando turmas…":"Nenhuma turma encontrada nesta unidade."}</p>`:""}
     ${H.erro?`<p class="teacher-error">${escapeHtml(H.erro)}</p>`:""}${H.mensagem?`<p class="hist-chamada-mensagem">${escapeHtml(H.mensagem)}</p>`:""}
-    ${H.carregada&&turma?`<div class="hist-chamada-corpo"><h3>${escapeHtml(turma.nome)} · ${escapeHtml(formatarDataBr(H.data))}</h3><p class="section-eyebrow">Professor responsável: ${escapeHtml((state.gestaoProfessores||[]).find(p=>p.id===turma.professorId)?.nome||"não identificado")}</p><label>Conteúdo trabalhado<textarea id="hist-chamada-conteudo" class="teacher-text-input" rows="3" placeholder="Informe o conteúdo da aula">${escapeHtml(H.conteudo)}</textarea></label><h4>Presença dos alunos</h4><div class="attendance-list">${listaAlunos||`<p class="section-eyebrow">A turma não tem alunos vinculados.</p>`}</div><label>Observação da aula (opcional)<textarea id="hist-chamada-observacao" class="teacher-text-input" rows="3">${escapeHtml(H.observacao)}</textarea></label><button type="button" class="teacher-primary-btn" data-action="hist-chamada-salvar" ${H.salvando?"disabled":""}>${H.salvando?"Salvando…":"Salvar chamada histórica"}</button></div>`:""}</div>`;
+    ${H.carregada&&turma?`<div class="hist-chamada-corpo"><h3>${escapeHtml(turma.nome)} · ${escapeHtml(formatarDataBr(H.data))}</h3><p class="section-eyebrow">Professor responsável nesta data: ${escapeHtml((()=>{const r=professorDaTurmaNaData(turma,H.data);return (state.gestaoProfessores||[]).find(p=>p.id===r.professorId)?.nome||r.professorNome||"não identificado";})())}</p><label>Conteúdo trabalhado<textarea id="hist-chamada-conteudo" class="teacher-text-input" rows="3" placeholder="Informe o conteúdo da aula">${escapeHtml(H.conteudo)}</textarea></label><h4>Presença dos alunos</h4><div class="attendance-list">${listaAlunos||`<p class="section-eyebrow">A turma não tem alunos vinculados.</p>`}</div><label>Observação da aula (opcional)<textarea id="hist-chamada-observacao" class="teacher-text-input" rows="3">${escapeHtml(H.observacao)}</textarea></label><button type="button" class="teacher-primary-btn" data-action="hist-chamada-salvar" ${H.salvando?"disabled":""}>${H.salvando?"Salvando…":"Salvar chamada histórica"}</button></div>`:""}</div>`;
 }
 
 async function abrirChamadaHistoricaInstituicao(){
@@ -8631,6 +8670,7 @@ async function abrirChamadaHistoricaInstituicao(){
   try{
     const snap=await getDoc(doc(db,"registrosAula",`${turma.id}_${H.data}`)), dados=snap.exists()?snap.data():{};
     H.presencas={}; (turma.alunos||[]).forEach(nome=>H.presencas[nome]=dados.presencas?.[nome]||"presente");
+    H.professorIdExistente=snap.exists()?(dados.professorId||""):"";   // chamada que já existe mantém o professor dela (regra do Firestore)
     H.observacoesAlunos=dados.observacoesAlunos||{}; H.conteudoId=dados.conteudoId||"";
     H.conteudo=dados.conteudoTexto||""; H.observacao=dados.observacao||""; H.carregada=true;
     H.mensagem=snap.exists()?"Já havia uma chamada nesta data. Revise os dados antes de salvar.":"Chamada não registrada. Preencha o conteúdo e a presença para criar o histórico.";
@@ -8646,11 +8686,13 @@ async function salvarChamadaHistoricaInstituicao(){
   if(!turma||!H.carregada||!H.conteudo.trim()){H.erro="Informe o conteúdo da aula antes de salvar.";render();return;}
   if(!turma.professorId){H.erro="Esta turma ainda não tem professor vinculado. Peça à secretaria para corrigir o cadastro da turma antes de registrar.";render();return;}
   H.salvando=true; H.erro=""; H.mensagem=""; render();
-  const professor=(state.gestaoProfessores||[]).find(p=>p.id===turma.professorId), presencas={...(H.presencas||{})}, agora=new Date().toISOString();
+  // turma transferida: a chamada de antes da transferência fica no nome de quem dava aula naquele dia
+  const naData=professorDaTurmaNaData(turma,H.data), profId=H.professorIdExistente||naData.professorId||turma.professorId;
+  const professor=(state.gestaoProfessores||[]).find(p=>p.id===profId)||{nome:naData.professorNome||""}, presencas={...(H.presencas||{})}, agora=new Date().toISOString();
   (turma.alunos||[]).forEach(nome=>{if(!presencas[nome])presencas[nome]="presente";});
   try{
-    await setDoc(doc(db,"registrosAula",`${turma.id}_${H.data}`),{turmaId:turma.id,professorId:turma.professorId||state.authUser.uid,escolaId:turma.escolaId||state.escolaSelecionadaId,disciplina:turma.disciplina||"",data:H.data,conteudoId:H.conteudoId||"",conteudoTexto:H.conteudo.trim(),observacao:H.observacao.trim(),presencas,observacoesAlunos:H.observacoesAlunos||{},turmaNome:turma.nome||"",professorNome:professor?.nome||"",registradoEm:agora,registroHistorico:true,registradoPorId:state.authUser.uid,registradoPorNome:state.perfil?.nome||"Secretaria"});
-    await sincronizarCalendarioDaChamada(turma,presencas,H.observacoesAlunos||{},turma.disciplina,{data:H.data,professorId:turma.professorId||state.authUser.uid,professorNome:professor?.nome||""});
+    await setDoc(doc(db,"registrosAula",`${turma.id}_${H.data}`),{turmaId:turma.id,professorId:profId||state.authUser.uid,escolaId:turma.escolaId||state.escolaSelecionadaId,disciplina:turma.disciplina||"",data:H.data,conteudoId:H.conteudoId||"",conteudoTexto:H.conteudo.trim(),observacao:H.observacao.trim(),presencas,observacoesAlunos:H.observacoesAlunos||{},turmaNome:turma.nome||"",professorNome:professor?.nome||"",registradoEm:agora,registroHistorico:true,registradoPorId:state.authUser.uid,registradoPorNome:state.perfil?.nome||"Secretaria",ajustadoPorId:state.authUser.uid,ajustadoPorNome:state.perfil?.nome||"Secretaria",ajustadoEm:agora},{merge:true});   // merge: numa chamada que já existe só muda o que foi ajustado
+    await sincronizarCalendarioDaChamada(turma,presencas,H.observacoesAlunos||{},turma.disciplina,{data:H.data,professorId:profId||state.authUser.uid,professorNome:professor?.nome||""});
     H.mensagem=`Chamada histórica de ${turma.nome} salva para ${formatarDataBr(H.data)}.`; H.carregada=false;
   }catch(err){H.erro=`Não foi possível salvar a chamada histórica${err?.code?` (${err.code})`:""}. Verifique as permissões e tente novamente.`;}
   finally{H.salvando=false;render();}
@@ -11616,6 +11658,233 @@ async function excluirProfessorDaEscola(uid, escolaId){
   }
 }
 
+/* ------------------------------------------------------------------
+   TRANSFERÊNCIA DE TURMA (E DAS CHAMADAS) PARA OUTRO PROFESSOR
+   Quem faz: a secretaria (Professores › abrir o professor › Transferir,
+   Turmas › abrir a turma › Transferir, ou trocando o professor em
+   Horários › Editar turma).
+
+   O que muda:
+     · turmas/{id}.professorId passa a ser o novo professor;
+     · turmas/{id}.professorDesde = data em que ele assume (ou "" quando
+       a secretaria escolhe levar todo o histórico);
+     · turmas/{id}.historicoProfessores ganha uma linha com quem saiu e
+       até quando respondeu pela turma (ver professorDaTurmaNaData);
+     · registrosAula e presencasAluno da turma — a partir da data (ou
+       todas) — passam a ter o professorId/professorNome do novo
+       professor. É isso que faz ele enxergar as chamadas em Relatórios
+       e não ver como "pendente" uma aula que o anterior já registrou;
+     · horariosExcecoes da turma (remarcações, reposições) a partir da
+       data vão junto, pra aparecerem na agenda do novo professor.
+   Aulas sem chamada antes da data ficam com a secretaria (Registrar
+   histórico de chamada) — o professor novo não responde por elas.
+   ------------------------------------------------------------------ */
+async function atualizarDocsEmLotes(docs, patch){
+  for(let i = 0; i < docs.length; i += 100){   // lotes menores: cada gravação passa pelas regras do Firestore
+    const lote = writeBatch(db);
+    docs.slice(i, i + 100).forEach(d => lote.update(d.ref, patch));
+    await lote.commit();
+  }
+}
+
+async function transferirTurmaDeProfessor(turma, { novoProfessorId, aPartirDe, levar }){
+  const hoje = dataDeHojeISO();
+  const antigoId = turma.professorId || "";
+  const professores = state.gestaoProfessores || [];
+  const novo = professores.find(p => p.id === novoProfessorId);
+  const antigo = professores.find(p => p.id === antigoId);
+  if(!novo) throw new Error("Escolha o novo professor.");
+  if(novoProfessorId === antigoId) throw new Error(`A turma ${turma.nome} já é desse professor.`);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(aPartirDe || "") || aPartirDe > hoje) throw new Error("Escolha a data em que o novo professor assume (hoje ou um dia que já passou).");
+
+  const todas = levar === "todas";
+  const entra = (data) => todas || (!!data && data >= aPartirDe);
+  const agora = new Date().toISOString();
+  const resultado = { turmaId: turma.id, turma: turma.nome || "Turma", chamadas: 0, presencas: 0, agenda: 0, avisos: [] };
+  const escolaId = turma.escolaId || state.escolaSelecionadaId;
+
+  // 1) Chamadas da turma (um documento por dia)
+  const regs = await getDocs(query(collection(db, "registrosAula"), where("escolaId", "==", escolaId), where("turmaId", "==", turma.id)));
+  const regsQueVao = regs.docs.filter(d => entra(d.data().data));
+  await atualizarDocsEmLotes(regsQueVao, { professorId: novoProfessorId, professorNome: novo.nome || "", transferidoDeId: antigoId, transferidoEm: agora });
+  resultado.chamadas = regsQueVao.length;
+
+  // 2) Cópia por aluno (calendário da família) — mesmo professor da chamada
+  try {
+    const pres = await getDocs(query(collection(db, "presencasAluno"), where("escolaId", "==", escolaId), where("turmaId", "==", turma.id)));
+    const presQueVao = pres.docs.filter(d => entra(d.data().data));
+    await atualizarDocsEmLotes(presQueVao, { professorId: novoProfessorId, professorNome: novo.nome || "" });
+    resultado.presencas = presQueVao.length;
+  } catch(err){
+    console.warn("Transferência: não deu para atualizar o professor no calendário das famílias.", err?.code);
+    resultado.avisos.push("o nome do professor no calendário das famílias não foi atualizado");
+  }
+
+  // 3) Remarcações, reposições e aulas avulsas da turma
+  try {
+    const exc = await getDocs(query(collection(db, "horariosExcecoes"), where("escolaId", "==", escolaId), where("turmaId", "==", turma.id)));
+    const excQueVao = exc.docs.filter(d => {
+      const x = d.data();
+      if(x.professorId && x.professorId !== antigoId) return false;   // aula com professor próprio (ex.: experimental) não muda
+      return entra(x.novaData || x.data || x.dataOriginal || "");
+    });
+    await atualizarDocsEmLotes(excQueVao, { professorId: novoProfessorId });
+    resultado.agenda = excQueVao.length;
+  } catch(err){
+    console.warn("Transferência: não deu para passar as remarcações da turma.", err?.code);
+    resultado.avisos.push("remarcações e reposições continuam no nome do professor anterior");
+  }
+
+  // 4) A turma em si — por último, depois que as chamadas já estão com o novo professor
+  const historicoProfessores = [...(Array.isArray(turma.historicoProfessores) ? turma.historicoProfessores : []), {
+    professorId: antigoId, professorNome: antigo?.nome || "",
+    ate: relSomarDias(aPartirDe, -1),
+    chamadasLevadas: todas ? "todas" : "a-partir",
+    transferidoEm: agora, transferidoPorId: state.authUser?.uid || "", transferidoPorNome: state.perfil?.nome || "Secretaria",
+  }];
+  const patch = {
+    professorId: novoProfessorId,
+    professorDesde: todas ? "" : aPartirDe,
+    historicoProfessores,
+    transferidaEm: agora,
+    transferidaPorId: state.authUser?.uid || "",
+  };
+  await updateDoc(doc(db, "turmas", turma.id), patch);
+  Object.assign(turma, patch);
+  [state.instTurmas, state.instTurmasArquivadas].forEach(lista => {
+    const t = (lista || []).find(x => x.id === turma.id);
+    if(t && t !== turma) Object.assign(t, patch);
+  });
+  return resultado;
+}
+
+/* Abre o modal de transferência para uma ou mais turmas do mesmo professor. */
+function abrirTransferenciaDeTurmas(turmaIds, origemId, novoProfessorId = ""){
+  state.transfTurma = {
+    turmaIds: [...new Set(turmaIds)].filter(Boolean), origemId: origemId || "",
+    novoProfessorId, aPartirDe: dataDeHojeISO(), levar: "a-partir",
+    salvando: false, erro: "", resultado: null,
+  };
+  const id = state.escolaSelecionadaId;
+  if(id && (state.gestaoProfessores === null || state.gestaoEquipeEscolaId !== id) && !state.gestaoEquipeCarregando) carregarEquipeDaEscola(id);
+  if(id && (state.instTurmas === null || state.instTurmasEscolaId !== id) && !state.instTurmasCarregando) garantirTurmasDaUnidade();
+  render();
+}
+
+function turmasParaTransferir(){
+  const T = state.transfTurma;
+  if(!T) return [];
+  const todas = [...(state.instTurmas || []), ...(state.profTurmasModalTurmas || [])];
+  return T.turmaIds.map(id => todas.find(t => t.id === id)).filter(Boolean);
+}
+
+async function confirmarTransferenciaDeTurmas(){
+  const T = state.transfTurma;
+  if(!T || T.salvando) return;
+  const campoData = document.getElementById("transf-data");
+  if(campoData) T.aPartirDe = campoData.value;
+  const turmas = turmasParaTransferir();
+  if(!turmas.length){ T.erro = "Não achei a turma. Feche e abra de novo."; render(); return; }
+  if(!T.novoProfessorId){ T.erro = "Escolha o novo professor."; render(); return; }
+  T.salvando = true; T.erro = ""; render();
+  const feitos = [], falhas = [];
+  for(const turma of turmas){
+    try { feitos.push(await transferirTurmaDeProfessor(turma, T)); }
+    catch(err){
+      console.error("Transferência de turma falhou:", turma.id, err?.code, err);
+      falhas.push(`${turma.nome}: ${err?.code ? `não foi possível gravar (${err.code})` : err.message}`);
+    }
+  }
+  T.salvando = false;
+  T.resultado = { feitos, falhas };
+  // as turmas transferidas saem da lista do professor de origem (modal "Turmas de…")
+  const transferidas = new Set(feitos.map(r => r.turmaId));
+  if(state.profTurmasModalTurmas && state.profTurmasModalId === T.origemId){
+    state.profTurmasModalTurmas = state.profTurmasModalTurmas.filter(t => !transferidas.has(t.id));
+  }
+  render();
+}
+
+function transferirTurmaModal(){
+  const T = state.transfTurma;
+  if(!T) return "";
+  const turmas = turmasParaTransferir();
+  const professores = state.gestaoProfessores || [];
+  const origem = professores.find(p => p.id === T.origemId);
+  const nomeNovo = professores.find(p => p.id === T.novoProfessorId)?.nome || "o novo professor";
+  const hoje = dataDeHojeISO();
+  const fechar = `<button type="button" class="secretaria-modal-close" style="color:var(--slate);" data-action="transf-fechar" aria-label="Fechar">${ICONS.close}</button>`;
+
+  if(T.resultado){
+    const { feitos, falhas } = T.resultado;
+    const linhas = feitos.map(r => `<li><strong>${escapeHtml(r.turma)}</strong>: ${r.chamadas} chamada${r.chamadas === 1 ? "" : "s"} passada${r.chamadas === 1 ? "" : "s"}${r.agenda ? ` · ${r.agenda} remarcaç${r.agenda === 1 ? "ão" : "ões"}` : ""}${r.avisos.length ? ` <span style="color:var(--gold-deep);">(atenção: ${escapeHtml(r.avisos.join("; "))})</span>` : ""}</li>`).join("");
+    return `
+    <div class="aluno-modal-backdrop" data-action="transf-fechar">
+      <div class="aluno-modal" role="dialog" aria-modal="true" aria-label="Transferência concluída" data-action="noop">
+        <div class="aluno-modal-head"><div><h2>${falhas.length && !feitos.length ? "Transferência não concluída" : "Transferência concluída"}</h2><p class="section-eyebrow" style="margin:2px 0 0;">Para ${escapeHtml(nomeNovo)}</p></div>${fechar}</div>
+        <div class="aluno-modal-section">
+          ${linhas ? `<ul style="margin:0;padding-left:18px;font-size:13.5px;">${linhas}</ul>` : ""}
+          ${falhas.length ? `<p class="teacher-error">${falhas.map(escapeHtml).join("<br>")}</p>` : ""}
+          ${feitos.length ? `<p class="section-eyebrow" style="margin-top:10px;">${T.levar === "todas"
+            ? `${escapeHtml(nomeNovo)} passa a ver todo o histórico de chamadas e responde pelas pendências dentro do prazo de ${CHAMADA_PRAZO_DIAS} dias.`
+            : `${escapeHtml(nomeNovo)} responde pelas chamadas a partir de ${escapeHtml(formatarDataBr(T.aPartirDe))}. Aulas sem chamada antes dessa data ficam com a secretaria (Registrar histórico de chamada).`}</p>` : ""}
+          <button type="button" class="teacher-primary-btn" style="margin-top:10px;" data-action="transf-fechar">Fechar</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const opcoes = professores.filter(p => p.id !== T.origemId);
+  const seletor = state.gestaoEquipeCarregando && !professores.length
+    ? `<p class="section-eyebrow">Carregando professores…</p>`
+    : opcoes.length
+      ? `<select id="transf-professor" class="teacher-text-input">
+          <option value="" ${!T.novoProfessorId ? "selected" : ""} disabled>Escolha o novo professor</option>
+          ${opcoes.map(p => `<option value="${escapeHtml(p.id)}" ${T.novoProfessorId === p.id ? "selected" : ""}>${escapeHtml(p.nome)}${p.disciplinas?.length ? ` · ${escapeHtml(p.disciplinas.join(", "))}` : ""}</option>`).join("")}
+        </select>`
+      : `<p class="section-eyebrow">Não há outro professor nesta unidade. Cadastre o novo professor antes de transferir.</p>`;
+  const opcaoLevar = (valor, titulo, texto) => `
+    <label class="responsavel-vinculo-item" style="align-items:flex-start;">
+      <input type="radio" name="transf-levar" data-action="transf-levar" value="${valor}" ${T.levar === valor ? "checked" : ""} />
+      <span><strong>${titulo}</strong><br><span style="color:var(--slate);font-size:12.5px;">${texto}</span></span>
+    </label>`;
+
+  return `
+  <div class="aluno-modal-backdrop" data-action="transf-fechar">
+    <div class="aluno-modal" role="dialog" aria-modal="true" aria-label="Transferir turma" data-action="noop">
+      <div class="aluno-modal-head">
+        <div><h2>Transferir ${turmas.length === 1 ? "turma" : `${turmas.length} turmas`}</h2>
+          <p class="section-eyebrow" style="margin:2px 0 0;">${escapeHtml(turmas.map(t => t.nome).join(", ") || "—")}${origem ? ` · hoje com ${escapeHtml(origem.nome)}` : ""}</p></div>
+        ${fechar}
+      </div>
+      <div class="aluno-modal-section">
+        <h3 class="teacher-label">Novo professor</h3>
+        ${seletor}
+      </div>
+      <div class="aluno-modal-section">
+        <h3 class="teacher-label">A partir de quando</h3>
+        <input id="transf-data" type="date" class="teacher-text-input" max="${hoje}" value="${escapeHtml(T.aPartirDe)}" />
+        <p class="section-eyebrow" style="margin:6px 0 0;">O primeiro dia de aula do novo professor. Pode ser um dia que já passou (ex.: o substituto começou na semana passada).</p>
+      </div>
+      <div class="aluno-modal-section">
+        <h3 class="teacher-label">Chamadas</h3>
+        <div class="responsavel-vinculo-list">
+          ${opcaoLevar("a-partir", "Só a partir dessa data (recomendado)", "Chamadas feitas a partir da data passam para o novo professor. As de antes continuam no nome do anterior; pendências de antes da data ficam com a secretaria.")}
+          ${opcaoLevar("todas", "Levar todo o histórico da turma", `O novo professor passa a ver todas as chamadas da turma e assume as pendências que ainda estão no prazo de ${CHAMADA_PRAZO_DIAS} dias.`)}
+        </div>
+      </div>
+      <div class="aluno-modal-section">
+        ${T.erro ? `<p class="teacher-error">${escapeHtml(T.erro)}</p>` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="teacher-primary-btn" style="margin-top:0;" data-action="transf-confirmar" ${T.salvando || !opcoes.length ? "disabled" : ""}>${T.salvando ? "Transferindo…" : "Confirmar transferência"}</button>
+          <button type="button" class="attendance-btn" data-action="transf-fechar" ${T.salvando ? "disabled" : ""}>Cancelar</button>
+        </div>
+        <p class="section-eyebrow" style="margin-top:8px;">Alunos, horários e notas da turma não mudam. O professor anterior deixa de ver a turma.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
 // Quebra "Seg 14h · Qua 15h" em uma etiqueta por horário (turmas com vários encontros, ex.: Robótica)
 function horarioTagsHtml(horario){
   return String(horario || "").split(" · ").map(x => x.trim()).filter(Boolean)
@@ -11837,6 +12106,28 @@ function turmasArquivadasModal(){
   </div>`;
 }
 
+/* Bloco "Professor da turma" no detalhe da turma: quem é hoje, desde
+   quando, quem já foi (historicoProfessores) e o botão de transferir. */
+function professorDaTurmaSecaoHtml(turma){
+  const nomeDe = (id, reserva) => (state.gestaoProfessores || []).find(p => p.id === id)?.nome || reserva || "não identificado";
+  const atual = turma.professorId ? nomeDe(turma.professorId) : "Sem professor";
+  const hist = (Array.isArray(turma.historicoProfessores) ? [...turma.historicoProfessores] : [])
+    .sort((a, b) => String(b.ate || "").localeCompare(String(a.ate || "")));
+  const histHtml = hist.length ? `<ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--slate);">${hist.map(h =>
+    `<li>${escapeHtml(nomeDe(h.professorId, h.professorNome))} até ${escapeHtml(formatarDataBr(h.ate))}${h.chamadasLevadas === "todas" ? " · histórico de chamadas passado adiante" : ""}</li>`).join("")}</ul>` : "";
+  return `
+      <div class="aluno-modal-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <h3 class="teacher-label" style="margin:0;">Professor da turma</h3>
+            <p style="margin:2px 0 0;font-size:14px;color:var(--ink);">${escapeHtml(atual)}${turma.professorDesde ? ` <span style="color:var(--slate);font-size:12.5px;">· responde pelas chamadas desde ${escapeHtml(formatarDataBr(turma.professorDesde))}</span>` : ""}</p>
+          </div>
+          <button type="button" class="attendance-btn" data-action="transf-abrir" data-id="${escapeHtml(turma.id)}" data-origem="${escapeHtml(turma.professorId || "")}">Transferir para outro professor</button>
+        </div>
+        ${histHtml}
+      </div>`;
+}
+
 /* Modal de detalhe de uma turma (aberto ao tocar no card na aba
    "Turmas") — mostra os dados da turma e a lista de alunos vinculados. */
 function turmaDetalheModal(){
@@ -11879,6 +12170,7 @@ function turmaDetalheModal(){
         </div>
       </div>
       ${turma.descricao ? `<div class="aluno-modal-section"><p style="margin:0;font-size:13.5px;color:var(--slate);white-space:pre-wrap;">${escapeHtml(turma.descricao)}</p></div>` : ""}
+      ${professorDaTurmaSecaoHtml(turma)}
       <div class="aluno-modal-section">
         <h3 class="teacher-label">${alunos.length} aluno${alunos.length===1?"":"s"}</h3>
         ${listaAlunosHtml}
@@ -14161,6 +14453,8 @@ function bindEvents(){
       return;
     }
     if(t.id === "nova-turma-disciplina"){ state.novaTurmaDisciplina = t.value; return; }
+    if(t.id === "transf-professor" && state.transfTurma){ state.transfTurma.novoProfessorId = t.value; state.transfTurma.erro = ""; return; }
+    if(t.id === "transf-data" && state.transfTurma){ state.transfTurma.aPartirDe = t.value; return; }
     if(t.id === "turma-modal-professor"){
       const id = t.value;
       const professor = (state.gestaoProfessores || []).find(p => p.id === id);
@@ -14239,6 +14533,20 @@ function bindEvents(){
     // Painel do desenvolvedor: ações começam com "dev-" (ver dev.js)
     if(action.startsWith("dev-")){
       await dev.click(el);
+      return;
+    }
+    // Transferência de turma entre professores (secretaria): ações "transf-"
+    if(action.startsWith("transf-")){
+      const T = state.transfTurma;
+      if(action === "transf-abrir"){
+        const ids = String(el.dataset.ids || el.dataset.id || "").split(",").filter(Boolean);
+        abrirTransferenciaDeTurmas(ids, el.dataset.origem || "");
+        return;
+      }
+      if(!T) return;
+      if(action === "transf-fechar"){ if(!T.salvando){ state.transfTurma = null; render(); } return; }
+      if(action === "transf-levar"){ T.levar = el.value === "todas" ? "todas" : "a-partir"; const d = document.getElementById("transf-data"); if(d) T.aPartirDe = d.value; render(); return; }
+      if(action === "transf-confirmar"){ await confirmarTransferenciaDeTurmas(); return; }
       return;
     }
 
@@ -15196,9 +15504,12 @@ function bindEvents(){
         const R=state.professorRelatorios, base=new Date((R.data||dataDeHojeISO())+"T00:00:00");
         base.setDate(base.getDate()+Number(el.dataset.d)*(R.periodo==="semana"?7:1)); R.data=`${base.getFullYear()}-${String(base.getMonth()+1).padStart(2,"0")}-${String(base.getDate()).padStart(2,"0")}`; R.mes=R.data.slice(0,7); render(); break;
       }
+      case "pr-pedir-ajuste":
+        edubug.pedirAjuste(el.dataset.turma, el.dataset.data);
+        break;
       case "pr-ir-data": {
-        const data=el.dataset.data, idade=(new Date(dataDeHojeISO()+"T00:00:00")-new Date(data+"T00:00:00"))/86400000;
-        if(idade>15){alert("O prazo do professor é de 15 dias. Para registrar uma chamada mais antiga, solicite à secretaria.");break;}
+        const data=el.dataset.data;
+        if(!dentroDoPrazoProfessor(data,dataDeHojeISO())){alert(`O prazo do professor é de ${CHAMADA_PRAZO_DIAS} dias para registrar ou editar. Para uma chamada mais antiga, use "Solicitar ajuste" (a secretaria faz).`);break;}
         const diaAulas=horarios.aulasDoDia(data)||[], turma=(state.data.professorTurmas||[]).find(t=>t.id===el.dataset.turma) || (state.data.professorTurmas||[]).find(t=>diaAulas.some(a=>a.turma.id===t.id)) || (state.data.professorTurmas||[])[0];
         if(turma){ state.professorChamadaData=data; state.professorTab="aulas"; state.professorTurmaId=turma.id; render(); await carregarRegistroDoDia(turma); }
         break;
@@ -15249,6 +15560,11 @@ function bindEvents(){
       case "save-lesson-content": {
         const turma = professorTurmaAtual();
         if(!turma) break;
+        if(!dentroDoPrazoProfessor(state.professorChamadaData || dataDeHojeISO(), dataDeHojeISO())){
+          state.professorRegistroErro = `Esta aula passou do prazo de ${CHAMADA_PRAZO_DIAS} dias. Use "Solicitar ajuste" em Relatórios: a secretaria registra.`;
+          render();
+          break;
+        }
         if(!state.professorConteudoSelecionadoId){
           state.professorRegistroErro = "Selecione ou cadastre o conteúdo trabalhado antes de registrar.";
           render();
@@ -17874,6 +18190,10 @@ function bindEvents(){
         state.instTurmaExcluirConfirmId = null;
         state.instTurmaStatusErro = "";
         render();
+        // nome do professor da turma (bloco "Professor da turma")
+        if(state.escolaSelecionadaId && (state.gestaoProfessores === null || state.gestaoEquipeEscolaId !== state.escolaSelecionadaId) && !state.gestaoEquipeCarregando){
+          carregarEquipeDaEscola(state.escolaSelecionadaId);
+        }
         break;
       }
 
@@ -18156,7 +18476,11 @@ function bindEvents(){
         if(!id) break;
         // Confirmação nativa mesmo — é uma ação destrutiva (some da unidade
         // atual e apaga as turmas dele aqui) e não tem "desfazer".
-        const ok = window.confirm(`Remover ${nome} desta unidade? As turmas dele nesta unidade também serão excluídas. Se esta era a única unidade dele, o acesso também é encerrado.`);
+        const qtdTurmas = (state.instTurmas || []).filter(t => t.professorId === id).length;
+        const aviso = qtdTurmas
+          ? `${nome} ainda tem ${qtdTurmas} turma${qtdTurmas === 1 ? "" : "s"} nesta unidade. Para não perder as turmas e as chamadas, cancele e use Transferir (toque no nome do professor) antes de excluir.\n\nExcluir mesmo assim? As turmas dele nesta unidade serão excluídas. Se esta era a única unidade dele, o acesso também é encerrado.`
+          : `Remover ${nome} desta unidade? Se esta era a única unidade dele, o acesso também é encerrado.`;
+        const ok = window.confirm(aviso);
         if(!ok) break;
         state.editProfessorExcluindoId = id;
         render();
